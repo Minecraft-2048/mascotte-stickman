@@ -29,8 +29,8 @@ using Microsoft.Win32;
 [assembly: System.Reflection.AssemblyProduct("Mascotte Stickman")]
 [assembly: System.Reflection.AssemblyCompany("Minecraft-2048 (open source)")]
 [assembly: System.Reflection.AssemblyCopyright("MIT licence")]
-[assembly: System.Reflection.AssemblyVersion("1.17.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.17.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.18.0.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.18.0.0")]
 
 namespace MascotteStickman
 {
@@ -1252,7 +1252,7 @@ namespace MascotteStickman
         const double Sol = 632, E = 1.5;
         static readonly int[] teintes = { 0xFF8A1A, 0x1E88E5, 0x43A047, 0xE53935, 0xFDD835, 0x8E24AA };
         static readonly string[] permis = { "note", "coeur", "exclam", "question", "zzz", "epee", "guitare", "corde", "baton", "haltere", "planche", "livre", "telephone",
-            "chat", "piqueur", "pizzaiolo", "vainqueur" };
+            "chat", "piqueur", "pizzaiolo", "vainqueur", "rouehamster", "ressort", "bolas", "lapins", "balaivolant" };
 
         static void Poser(DrawingContext dc, Anim a, double t, double x, int face, int teinte, double sol = Sol, double echelle = E, string bulle = null)
         {
@@ -1352,12 +1352,20 @@ namespace MascotteStickman
                 Poser(dc, A("Poirier, grand écart"), t, 810, -1, teintes[1]);
                 Poser(dc, A("Salto vrillé"), t, 1080, -1, teintes[4]);
             });
-            scene(4.6, "Little stories, with about a hundred props", (dc, t) =>
+            scene(4.6, "Little stories, with more than two hundred props", (dc, t) =>
             {
                 Poser(dc, A("Caresse un chat"), t, 160, 1, teintes[1]);
                 Poser(dc, A("Marteau-piqueur"), t, 430, 1, teintes[0]);
                 Poser(dc, A("Fait tourner une pâte à pizza"), t, 700, 1, teintes[2]);
                 Poser(dc, A("Monte sur la plus haute marche du podium"), t, 930, 1, teintes[3]);
+            });
+            scene(5.0, "Giant springs, hamster wheels, fire poi... and bunnies", (dc, t) =>
+            {
+                Poser(dc, A("Court dans une roue de hamster"), t, 150, 1, teintes[2]);
+                Poser(dc, A("Rebondit sur un ressort géant"), t, 420, 1, teintes[3]);
+                Poser(dc, A("Fait tournoyer des bolas de feu"), t, 690, 1, teintes[0]);
+                Poser(dc, A("Nourrit un lapin… puis beaucoup trop de lapins"), t, 960, 1, teintes[1]);
+                Poser(dc, A("Vole à cheval sur un balai"), t, 100 + 230 * t, 1, teintes[5], Sol - 260);
             });
             scene(5.0, "Friends: fist bumps, high fives... and pranks", (dc, t) =>
             {
