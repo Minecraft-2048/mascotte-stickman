@@ -29,8 +29,8 @@ using Microsoft.Win32;
 [assembly: System.Reflection.AssemblyProduct("Mascotte Stickman")]
 [assembly: System.Reflection.AssemblyCompany("Minecraft-2048 (open source)")]
 [assembly: System.Reflection.AssemblyCopyright("MIT licence")]
-[assembly: System.Reflection.AssemblyVersion("1.16.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.16.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.17.0.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.17.0.0")]
 
 namespace MascotteStickman
 {
@@ -52,6 +52,8 @@ namespace MascotteStickman
             Biblio.Construire();
             R.Familles();
             if (args.Contains("--anglais")) Langue.Force = true;
+            // --sans-textures : les accessoires tels que les voit quelqu'un qui n'a pas Minecraft (rien que des dessins du programme)
+            if (args.Contains("--sans-textures")) Textures.Interdites = true;
             // MascotteStickman.exe --planches dossier [filtre] : planches de contrôle des animations, en PNG (filtre : un mot, ou plusieurs séparés par |)
             if (args.Length >= 2 && args[0] == "--planches")
             {
@@ -349,7 +351,7 @@ namespace MascotteStickman
         }
 
         // Une texture du jeu (16 × 16) centrée sur un point du squelette, tournée de `angle` degrés ; faux si elle manque.
-        static bool Icone(DrawingContext dc, BitmapSource image, Point centre, double taille, double angle, Func<Point, Point> e, double s)
+        public static bool Icone(DrawingContext dc, BitmapSource image, Point centre, double taille, double angle, Func<Point, Point> e, double s)
         {
             if (image == null) return false;
             Point c = e(centre);
@@ -363,13 +365,13 @@ namespace MascotteStickman
         }
 
         // Un outil tenu en main : dans le jeu son manche part du coin bas-gauche, on l'aligne sur l'avant-bras.
-        static bool Outil(DrawingContext dc, string nom, Os o, Vector avantBras, double taille, Func<Point, Point> e, double s)
+        public static bool Outil(DrawingContext dc, string nom, Os o, Vector avantBras, double taille, Func<Point, Point> e, double s)
         {
             return Icone(dc, Textures.Lire(nom), o.M1 + avantBras * (taille * 0.32), taille, Math.Atan2(avantBras.Y, avantBras.X) * 180 / Math.PI + 45, e, s);
         }
 
         // Un bloc posé devant lui : x = son bord gauche dans le repère du squelette, bas = hauteur de sa base.
-        static void Bloc(DrawingContext dc, int bloc, double x, double bas, Func<Point, Point> e, Color couleur, int graine = 0)
+        public static void Bloc(DrawingContext dc, int bloc, double x, double bas, Func<Point, Point> e, Color couleur, int graine = 0)
         {
             Blocs.Dessiner(dc, new Rect(e(new Point(x, -bas - Biblio.Bloc)), e(new Point(x + Biblio.Bloc, -bas))), bloc, couleur, graine);
         }
@@ -377,6 +379,7 @@ namespace MascotteStickman
         // Accessoires : quelques traits et ronds posés par-dessus le squelette, selon l'animation.
         public static void Objet(DrawingContext dc, string objet, Os o, Func<Point, Point> e, double s, double phase, Color couleur, double epaisseur)
         {
+            if (Accessoires.Dessiner(dc, objet, o, e, s, phase, couleur, epaisseur)) return;      // ceux de StickmanAccessoires.cs
             Pen gris = Plume(Color.FromRgb(0xE8, 0xE8, 0xEE), Math.Max(2, epaisseur * 0.6));
             Pen fin = Plume(Color.FromRgb(0xE8, 0xE8, 0xEE), Math.Max(1.5, epaisseur * 0.35));
             Brush clair = new SolidColorBrush(Color.FromRgb(0xF4, 0xF4, 0xF8));
@@ -1107,7 +1110,7 @@ namespace MascotteStickman
                 for (int i = 0; i <= n; i++) poses.Add(pose(a.Pose(i / (double)n)));
                 return "{\"n\":" + texte(a.Nom) + ",\"e\":" + texte(Langue.EnAnglais(a.Nom)) + ",\"f\":" + texte(a.Famille) + ",\"d\":" + a.Duree.ToString("0.###", inv) + ",\"t\":" + a.Tours
                     + (a.Haut ? ",\"h\":1" : "") + (a.Deplace ? ",\"m\":1,\"v\":" + a.Vitesse.ToString("0.#", inv) : "")
-                    + (a.Objet != null ? ",\"o\":" + texte(a.Objet) : "") + ",\"p\":[" + string.Join(",", poses) + "]}";
+                    + (a.Objet != null ? ",\"o\":" + texte(Accessoires.Proche(a.Objet)) : "") + ",\"p\":[" + string.Join(",", poses) + "]}";
             };
             List<Anim> liste = HorsWindows();
             string json = "{\"repos\":[" + string.Join(",", Biblio.Repos.Select(anim)) + "],\n\"reception\":" + anim(Biblio.Reception) + ",\n\"releve\":" + anim(Biblio.SeReleve)
@@ -1117,7 +1120,7 @@ namespace MascotteStickman
         }
 
         // Ce qui se joue ailleurs que sur Windows (page web, téléphone) : ni scènes, ni rebord de fenêtre, ni objets de Minecraft.
-        static List<Anim> HorsWindows() { return Biblio.Toutes.Where(a => a.Special == null && !a.SurFenetre && a.Famille != "Minecraft").ToList(); }
+        static List<Anim> HorsWindows() { return Biblio.Toutes.Where(a => a.Special == null && !a.SurFenetre && !a.Costume && a.Famille != "Minecraft").ToList(); }
 
         // Une animation est exportée en poses échantillonnées : une trentaine par seconde, entre 12 et 90.
         static int Echantillons(Anim a) { return Math.Max(12, Math.Min(90, (int)Math.Round(a.Duree * 30))); }
@@ -1139,7 +1142,7 @@ namespace MascotteStickman
                     int n = Echantillons(a);
                     texte(a.Nom); texte(Langue.EnAnglais(a.Nom)); texte(a.Famille);
                     e.Write((float)a.Duree); e.Write((short)a.Tours); e.Write((byte)((a.Haut ? 1 : 0) | (a.Deplace ? 2 : 0))); e.Write((float)a.Vitesse);
-                    texte(a.Objet); e.Write((short)(n + 1));
+                    texte(Accessoires.Proche(a.Objet)); e.Write((short)(n + 1));
                     for (int i = 0; i <= n; i++) pose(a.Pose(i / (double)n));
                 };
                 e.Write(Encoding.ASCII.GetBytes("STK1"));
@@ -1178,8 +1181,11 @@ namespace MascotteStickman
                     {
                         double phase = (k + 0.5) / images, oy = (i + 1) * ch - 6, centre = marge + k * cl + cl / 2, demi = d.Distance / 2 * echelle;
                         Dessin.Os a = Dessin.Calculer(d.A.Pose(phase), false), b = Dessin.Calculer(d.B.Pose(phase), false);
-                        Dessin.Tracer(dc, a, p => new Point(centre - demi + p.X * echelle, oy + p.Y * echelle), echelle, null, un, null);
-                        Dessin.Tracer(dc, b, p => new Point(centre + demi - p.X * echelle, oy + p.Y * echelle), echelle, null, deux, deux.Brush);
+                        Func<Point, Point> gauche = p => new Point(centre - demi + p.X * echelle, oy + p.Y * echelle), droite = p => new Point(centre + demi - p.X * echelle, oy + p.Y * echelle);
+                        Dessin.Tracer(dc, a, gauche, echelle, null, un, null);
+                        Dessin.Tracer(dc, b, droite, echelle, null, deux, deux.Brush);
+                        if (d.A.Objet != null) Dessin.Objet(dc, d.A.Objet, a, gauche, echelle, phase, Color.FromRgb(0xFF, 0x8A, 0x1A), 3.5);
+                        if (d.B.Objet != null) Dessin.Objet(dc, d.B.Objet, b, droite, echelle, phase, Color.FromRgb(0x1E, 0x88, 0xE5), 3.5);
                     }
                 }
             }
@@ -1245,7 +1251,8 @@ namespace MascotteStickman
         const int L = 1280, H = 720, Ips = 30;
         const double Sol = 632, E = 1.5;
         static readonly int[] teintes = { 0xFF8A1A, 0x1E88E5, 0x43A047, 0xE53935, 0xFDD835, 0x8E24AA };
-        static readonly string[] permis = { "note", "coeur", "exclam", "question", "zzz", "epee", "guitare", "corde", "baton", "haltere", "planche", "livre", "telephone" };
+        static readonly string[] permis = { "note", "coeur", "exclam", "question", "zzz", "epee", "guitare", "corde", "baton", "haltere", "planche", "livre", "telephone",
+            "chat", "piqueur", "pizzaiolo", "vainqueur" };
 
         static void Poser(DrawingContext dc, Anim a, double t, double x, int face, int teinte, double sol = Sol, double echelle = E, string bulle = null)
         {
@@ -1344,6 +1351,13 @@ namespace MascotteStickman
                 Poser(dc, A("Triple salto"), t, 520, 1, teintes[2]);
                 Poser(dc, A("Poirier, grand écart"), t, 810, -1, teintes[1]);
                 Poser(dc, A("Salto vrillé"), t, 1080, -1, teintes[4]);
+            });
+            scene(4.6, "Little stories, with about a hundred props", (dc, t) =>
+            {
+                Poser(dc, A("Caresse un chat"), t, 160, 1, teintes[1]);
+                Poser(dc, A("Marteau-piqueur"), t, 430, 1, teintes[0]);
+                Poser(dc, A("Fait tourner une pâte à pizza"), t, 700, 1, teintes[2]);
+                Poser(dc, A("Monte sur la plus haute marche du podium"), t, 930, 1, teintes[3]);
             });
             scene(5.0, "Friends: fist bumps, high fives... and pranks", (dc, t) =>
             {

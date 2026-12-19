@@ -28,6 +28,7 @@ namespace MascotteStickman
         public double SonA;                      // en fraction du premier cycle
         public bool SurFenetre;                  // n'a de sens que perché sur une fenêtre (jambes dans le vide…)
         public string Special;                   // pas une simple suite de poses : toute une scène (tour de blocs, élytres)
+        public bool Costume;                     // une démarche déguisée : sans l'accessoire (web, téléphone), ce serait un doublon
         public string[] Bruits;                  // plusieurs bruitages dans l'animation (les checks) : noms et instants
         public double[] BruitsA;
         public Func<double, double[]> Pose;
@@ -274,6 +275,8 @@ namespace MascotteStickman
             Vingtieme();
             VingtEtUnieme();
             VingtDeuxieme();
+            VingtTroisieme();
+            VingtTroisiemeSuite();
             Combinaisons();
             Sonoriser();
             ADeux();
@@ -1769,6 +1772,284 @@ namespace MascotteStickman
             Ralenti("Salto contre un mur", "Vrille à l'horizontale", "Suplex", "Coup de boule sauté", "Vague d'énergie en plein saut", "Grand écart en l'air, puis au sol", "Passe-muraille");
         }
 
+        // ------------------------------------------------------------ vingt-troisième fournée : aventures, déguisements et accidents
+
+        // Retouche une animation déjà construite : les bras d'une marche, le balancement d'un corps…
+        static Anim Avec(Anim a, Action<double, double[]> retouche)
+        {
+            Func<double, double[]> pose = a.Pose;
+            a.Pose = t => { double[] p = pose(t); retouche(t, p); return p; };
+            return a;
+        }
+
+        // Un déplacement fait de deux poses entre lesquelles il oscille.
+        static Anim Route(string nom, double vitesse, double periode, string a, string b, string objet = null)
+        {
+            Anim x = Osc("Déplacements", nom, a, b, periode, 1, objet);
+            x.Deplace = true; x.Vitesse = vitesse;
+            return x;
+        }
+
+        // Le bras qui trace un rond dans l'air : épaule et coude, pour que la pointe du crayon suive un cercle.
+        public static double[] BrasCercle(double t)
+        {
+            const double bras = 19, reste = 33, rayon = 15;
+            double x = 29 + rayon * Math.Sin(2 * Math.PI * t), y = -20 - rayon * Math.Cos(2 * Math.PI * t), d = Math.Sqrt(x * x + y * y);
+            double a = Math.Atan2(x, y) - Math.Acos(Math.Max(-1, Math.Min(1, (bras * bras + d * d - reste * reste) / (2 * bras * d))));
+            double b = Math.Atan2(x - bras * Math.Sin(a), y - bras * Math.Cos(a));
+            while (b < a) b += 2 * Math.PI;
+            return new[] { a * 180 / Math.PI, (b - a) * 180 / Math.PI };
+        }
+
+        static void VingtTroisieme()
+        {
+            const string st = " 6 0 -6 0", gen = " 80 -90 -10 -90", asol = " 90 0 84 0";
+
+            // --- en chemin
+            Avec(Pas("Pose un pont de blocs à reculons", 12, 14, 0, 0, 46, 0, -34, 0.8, 0, 84, 58), (t, p) => { p[I.Ep1] = 34 + 16 * Math.Sin(4 * Math.PI * t); p[I.Co1] = 10; p[I.Ep2] = -50; p[I.Co2] = 30; p[I.Tete] = 12; }).Objet = "pont";
+            Route("Se balance de bambou en bambou", 150, 0.9, "-8 -8 156 0 60 60 10 -30 -20 -30 46 -24", "8 -8 206 0 -50 20 60 -40 30 -50 40 26");
+            Pas("Court sur l'eau", 42, 110, 60, 40, 16, 5, 270, 0.26).Objet = "eclabousses";
+            Route("Glisse sur une planche volante", 230, 1.2, "18 -6 60 14 -80 -6 44 -70 6 -56 40 -4", "24 -10 80 4 -60 -12 54 -86 14 -72 52 6", "planchevolante");
+            Route("Pilote une moto volante", 290, 0.5, "42 -24 84 6 78 12 96 -110 90 -104 34 -2", "44 -26 84 6 78 12 96 -110 90 -104 38 2", "motovolante");
+            Anim zigzag = Ajouter("Déplacements", "File en zigzag dans les airs", 1.0, 1, t =>
+            {
+                double[] p = L("0 -14 176 0 172 4 2 0 -4 0");
+                p[I.Air] = 60 + 36 * Math.Sin(2 * Math.PI * t); p[I.Rot] = 88 - 40 * Math.Tanh(3 * Math.Cos(2 * Math.PI * t));
+                return p;
+            });
+            zigzag.Deplace = true; zigzag.Vitesse = 260;
+            Pas("Pousse un gros rocher rond", 32, 46, 0, 0, 30, 0, 27, 1.3, 1).Objet = "rocher";
+            PasAvec("S'enfuit avec le gâteau", "gateau", 72, 40, 46, 95, 235, 0.42, -6);
+            PasAvec("Apporte un gâteau en cachette", "gateau", 70, 44, 26, 50, 38, 1.2, 20);
+            Pas("Défile, la couronne sur la tête", 26, 20, 0, 0, -6, 0, 50, 1.1, 4).Objet = "couronne";
+            Route("Vole, la cape au vent", 270, 0.9, "0 -22 178 0 -10 8 4 -4 -6 -10 58 80", "0 -18 174 4 -14 10 -4 -12 4 -4 66 84", "cape");
+            Route("Rampe sur les coudes, façon commando", 34, 1.0, "-6 -28 114 60 84 84 36 -70 -6 -4 0 82", "-6 -28 84 84 114 60 -6 -4 36 -70 0 82");
+            PasAvec("Porte la flamme des Jeux", "torche", 152, 8, 36, 80, 150, 0.55, 4);
+            Pas("Homme d'affaires pressé, mallette à la main", 32, 46, 24, 10, 6, 0, 110, 0.62).Objet = "mallette";
+            Pas("Chef de chantier en tournée", 22, 30, 0, 0, -4, 0, 45, 1.1, 4).Objet = "casque";
+            Anim plates = Ajouter("Déplacements", "Saute de plateforme en plateforme", 0.75, 1, t =>
+            {
+                double u = 4 * t * (1 - t), k = Lisse(u * 1.4);
+                double[] p = Mix(L("20 0 -50 20 -60 20 50 -96 40 -90"), L("2 -6 130 20 -90 -20 64 -50 -40 -30"), k);
+                p[I.Air] = 54 * u;
+                return p;
+            });
+            plates.Deplace = true; plates.Vitesse = 190; plates.Son = "saut";
+            Pas("Marche au fond de l'eau", 26, 30, 0, 0, 12, 12, 24, 1.9, 7).Objet = "bulles";
+            PasAvec("Boitille, une main sur les côtes", null, -60, 100, 16, 20, 28, 1.2, 22, 12);
+            Avec(Pas("Recule, les mains en l'air", 16, 26, 0, 0, -6, 0, -36, 1.0), (t, p) => { double w = 3 * Math.Sin(8 * Math.PI * t); p[I.Ep1] = 156 + w; p[I.Co1] = 18; p[I.Ep2] = -156 + w; p[I.Co2] = -18; });
+            PasAvec("Traîne son épée derrière lui", "epee", -34, 0, 16, 22, 36, 1.3, 16, 18);
+            PasAvec("Mange un steak en courant", "item:cooked_beef", 66, 132, 40, 88, 190, 0.46, 10);
+            PasAvec("Charge, la pioche levée", "piochelevee", 150, 16, 46, 96, 240, 0.42, 16);
+            PasAvec("Avance derrière son bouclier", "bouclier", 74, 36, 16, 24, 30, 1.1, 14, 6);
+            PasAvec("Porte un seau plein à ras bord", "seau", 14, 4, 12, 16, 26, 1.3, -6, 8);
+            Avec(Pas("Se faufile le long d'une corniche", 20, 12, 0, 0, -5, 0, 32, 1.3), (t, p) => { p[I.Ep1] = 84 + 6 * Math.Sin(2 * Math.PI * t); p[I.Co1] = 0; p[I.Ep2] = -84 + 6 * Math.Sin(2 * Math.PI * t); p[I.Co2] = 0; p[I.Tete] = 14 * Math.Sin(2 * Math.PI * t); });
+            Anim barreaux = Ajouter("Déplacements", "Avance suspendu à des barreaux", 1.0, 1, t =>
+            {
+                double s = Math.Sin(2 * Math.PI * t);
+                double[] p = L("0 -10 180 0 180 0 10 -30 -10 -30 44");
+                p[I.Ep1] = 180 + 34 * s; p[I.Ep2] = 180 - 34 * s; p[I.Co1] = 20 * Math.Max(0, s); p[I.Co2] = 20 * Math.Max(0, -s);
+                p[I.Torse] = 8 * Math.Cos(4 * Math.PI * t); p[I.Ha1] = 14 + 18 * s; p[I.Ha2] = -6 - 18 * s;
+                return p;
+            });
+            barreaux.Deplace = true; barreaux.Vitesse = 62;
+            Route("Court à quatre pattes comme un loup", 260, 0.42, "0 -40 150 -10 140 0 -30 -10 -40 -10 12 74", "20 -40 40 0 30 10 90 -60 80 -60 4 70");
+            Route("Plane, accroché à son parapluie", 90, 1.8, "-4 -6 168 6 10 20 10 -20 -6 -30 50 -8", "6 -6 176 4 -10 20 24 -30 6 -40 66 8", "parapluie");
+            Route("Vole en jetpack", 210, 0.6, "8 -12 30 40 24 46 -6 -20 -16 -30 58 22", "10 -12 34 44 28 50 -10 -26 -12 -36 64 26", "jetpack");
+
+            // --- gestes
+            Osc("Gestes", "Salue, la couronne sur la tête", "0 -4 150 50 -35 105", "0 -4 150 20 -35 105", 0.7, 5, "couronne");
+            Osc("Gestes", "Baisse ses lunettes de soleil", "0 -2 88 136 -35 105", "8 14 78 126 -35 105", 1.4, 3, "lunettes");
+            Osc("Gestes", "Goûte la sauce, toque sur la tête", "0 4 60 90 30 70", "0 -6 66 130 30 70", 1.1, 4, "toque");
+            Osc("Gestes", "Fait tourner une pâte à pizza", "0 -12 130 40 126 44", "0 -24 166 6 162 10", 0.7, 6, "pizzaiolo");
+            Osc("Gestes", "Noue son bandeau de ninja", "0 8 140 110 -140 -110", "0 12 150 90 -150 -90", 0.4, 6, "bandeau");
+            Osc("Gestes", "Montre une affiche", "0 -4 84 20 80 26", "0 0 92 8 88 14", 0.9, 4, "affiche");
+            Osc("Gestes", "Compare ce qu'il a dans chaque main", "4 16 76 50 -46 -40", "-4 -24 46 40 -76 -50", 1.4, 4, "deuxchoix");
+            Osc("Gestes", "Fait des grimaces, les mains aux oreilles", "10 4 130 112 -130 -112", "14 -6 138 96 -138 -96", 0.3, 9);
+            Osc("Gestes", "Pilote un drone et le suit des yeux", "-2 -26 44 88 38 94", "4 -14 48 82 42 88", 1.3, 5, "drone");
+            Anim cercle = Ajouter("Gestes", "Trace un grand cercle dans l'air", 1.6, 3, t =>
+            {
+                double[] p = L("0 -8 100 10 -10 12"), bras = BrasCercle(t);
+                p[I.Ep1] = bras[0]; p[I.Co1] = bras[1]; p[I.Tete] = -6 - 8 * Math.Cos(2 * Math.PI * t);
+                return p;
+            });
+            cercle.Haut = true; cercle.Objet = "cercle";
+            Osc("Gestes", "Gomme une erreur", "8 4 88 14 -10 12", "8 8 96 -8 -10 12", 0.18, 14, "crayon");
+            Osc("Gestes", "Compte les jours sur le mur", "6 -2 120 10 -10 12", "6 4 92 14 -10 12", 0.5, 8, "crayon");
+            Osc("Gestes", "Présente son exposé, baguette à la main", "0 -4 108 6 -35 105", "4 4 84 10 -35 105", 1.1, 4, "outil:stick");
+            Osc("Gestes", "Boit une limonade à la paille", "6 16 56 120 -10 12", "10 22 58 118 -10 12", 0.9, 4, "verre");
+            Osc("Gestes", "Lève son verre à la santé de tous", "-4 -8 130 20 -35 105", "-6 -12 146 10 -35 105", 0.9, 3, "verre");
+            Osc("Gestes", "Encaisse, les bras croisés devant lui", "-4 4 96 96 90 100", "-8 8 104 84 98 90", 0.5, 5);
+            Osc("Gestes", "Regarde ses mains, étonné", "6 22 56 70 40 84", "2 14 64 58 48 72", 1.4, 3, "question");
+            Osc("Gestes", "Signe des autographes", "6 14 62 60 44 90", "6 16 72 44 44 90", 0.25, 12, "crayon");
+            Osc("Gestes", "Se filme en parlant", "0 -4 100 16 40 40", "2 2 104 10 60 90", 0.8, 6, "telephone");
+            Osc("Gestes", "Zoome avec deux doigts", "6 10 70 60 60 72", "6 10 84 36 50 92", 0.6, 5, "zoom");
+            Osc("Gestes", "Donne ses ordres sur le chantier", "0 -6 100 90 -35 105", "4 0 92 6 -35 105", 0.5, 5, "casque");
+            Osc("Gestes", "Écoute à travers une porte", "16 6 110 110 60 30", "20 12 114 108 60 30", 1.6, 3);
+            Osc("Gestes", "Ajuste sa cape", "0 -8 90 130 -90 -130", "-6 -14 70 140 -70 -140", 0.8, 4, "cape");
+            Osc("Gestes", "Secoue une bombe de peinture", "0 4 80 90 -10 12", "0 4 96 70 -10 12", 0.16, 16, "bombe");
+            Osc("Gestes", "Fait signe de couper la caméra", "0 0 124 100 -10 12", "0 0 104 120 -10 12", 0.3, 8);
+            Osc("Gestes", "Trie son inventaire", "4 -2 110 20 80 50", "4 4 80 50 110 20", 0.5, 8);
+
+            // --- le quotidien d'un stickman
+            const string gateau = "62 14 22 0 -20 30 70 -110 20 -90";      // penché sur le bouton posé devant lui
+            Bruit(Cles("Quotidien", "Appuie sur un bouton et s'envole de joie", "0:" + S + ";300:40 10 60 30 -20 30 40 -70 10 -50;480:" + gateau + ";620:" + gateau + ";850:-10 -20 160 10 -160 -10 10 -20 -10 -30 40;1250:-4 -14 170 0 -170 0 20 -40 -6 -20 90;1750:6 -10 120 20 -120 -20 -6 -20 20 -40 98;2100:-4 -14 170 0 -170 0 20 -40 -6 -20 86;2400:6 5 120 40 -120 -40 20 -30 -15 -40 34;2650:" + Cr + ";2950:" + S, "bouton"), "pop", 0.16);
+            Cles("Quotidien", "Résiste à l'envie d'appuyer sur le bouton", "0:" + S + ";400:40 10 44 20 -20 30 40 -60 0 -30;800:46 14 36 10 -20 30 44 -66 4 -36;1100:-10 -10 60 110 64 100 6 0 -6 0;1450:-14 10 50 110 56 104 6 0 -6 0;1850:44 12 44 10 56 60 44 -66 0 -34;2000:48 14 36 6 56 50 46 -70 2 -38;2150:44 12 44 10 56 60 44 -66 0 -34;2450:-14 -20 35 115 45 105 8 0 -10 0;3100:-14 -20 35 115 45 105 8 0 -10 0;3400:" + S, "bouton");
+            Cles("Quotidien", "Rampe jusqu'au bouton rouge", "0:" + S + ";300:" + Cr + ";650:0 -24 150 10 100 60 -10 -40 20 -20 0 80;1000:0 -24 100 60 150 10 20 -20 -10 -40 0 80;1350:0 -24 150 10 100 60 -10 -40 20 -20 0 80;1750:-10 -30 126 0 90 80 -10 -6 0 -10 0 80;2000:-10 -30 102 0 90 80 -10 -6 0 -10 0 80;2500:-10 -30 102 0 90 80 -10 -6 0 -10 0 80;2900:" + Cr + ";3200:" + S, "bouton");
+            Osc("Quotidien", "Affalé sur sa chaise, le nez sur son téléphone", "-34 44 40 90 30 100 64 -40 58 -36 22", "-36 48 42 88 32 98 64 -42 58 -38 22", 2.4, 3, "assise");
+            Osc("Quotidien", "Se prélasse, un genou levé", "-42 20 -40 0 -46 0 88 0 120 -110", "-46 14 -38 0 -44 0 88 0 116 -106", 2.0, 4);
+            Osc("Quotidien", "Pique-nique sur l'herbe", "-10 8 62 128 -34 0" + asol, "-6 16 72 140 -34 0" + asol, 0.8, 8, "item:bread");
+            Osc("Quotidien", "Assemble sa vidéo, clip par clip", "10 6 84 20 40 60 12 -8 -10 -6", "4 -4 40 60 120 10 8 -4 -8 -4", 0.7, 8, "montage");
+            Bruit(Cles("Quotidien", "Regarde le compteur de vues grimper", "0:6 20 60 80 -10 12" + st + ";600:6 22 62 78 -10 12" + st + ";900:0 4 72 66 60 100" + st + ";1300:-8 -8 84 60 130 60" + st + ";1500:" + Cr + ";1750:-6 -14 160 10 -160 -10 8 -20 -8 -30 46;2000:" + Cr + ";2250:-6 -14 160 10 -160 -10 8 -20 -8 -30 50;2500:" + Cr + ";2800:" + S, "vues"), "tada", 0.55);
+            Cles("Quotidien", "Lit un commentaire gentil", "0:" + S + ";300:6 22 60 90 -10 12" + st + ";1100:6 26 62 88 -10 12" + st + ";1400:-6 -14 60 90 -20 150" + st + ";2100:-8 -16 60 88 -24 154 8 0 -8 0 4;2500:" + S, "gentil");
+            Cles("Quotidien", "Lit un commentaire méchant", "0:" + S + ";300:6 22 60 90 -10 12" + st + ";1100:6 26 62 88 -10 12" + st + ";1300:-6 -10 64 84 -10 12" + st + ";1800:24 34 30 40 -6 10 10 -16 0 -16;2600:28 38 26 36 -6 10 12 -20 2 -20;3000:" + S, "mechant");
+            Bruit(Cles("Quotidien", "Jette un gros sac à la poubelle", "0:" + S + ";300:50 14 20 10 10 20 40 -60 10 -40;650:10 4 40 60 30 70 12 -10 -10 -8;950:-14 -10 -40 60 -50 70 14 -10 -16 -8;1150:24 4 110 0 104 6 34 -30 -24 -8;1400:22 4 100 0 94 6 34 -30 -24 -8;1650:0 10 56 80 40 90" + st + ";1800:0 10 40 90 56 80" + st + ";1950:0 10 56 80 40 90" + st + ";2250:" + S, "sac"), "coup", 0.55);
+            Osc("Quotidien", "Fouille dans la corbeille", "64 10 40 20 10 60 24 -30 -12 -10", "70 20 10 60 44 10 24 -30 -12 -10", 0.4, 10, "corbeille");
+            Ajouter("Quotidien", "Mélange la pâte à gâteau", 0.7, 10, t =>
+            {
+                double f = 2 * Math.PI * t;
+                double[] p = L("14 12 50 50 34 70 10 -6 -10 -6");
+                p[I.Ep1] += 14 * Math.Cos(f); p[I.Co1] += 14 * Math.Sin(f); p[I.Torse] += 2 * Math.Sin(f);
+                return p;
+            }).Objet = "cuistot";
+            Cles("Quotidien", "Remplit son verre au robinet", "0:" + S + ";300:20 14 78 10 70 40 12 -8 -10 -6;1300:20 18 76 10 70 40 12 -8 -10 -6;1600:0 0 60 90 -10 12" + st + ";1900:-8 -18 72 128 -10 12" + st + ";2500:-12 -26 78 130 -10 12" + st + ";2800:2 0 50 60 -10 12" + st + ";3200:" + S, "robinet");
+            const string k1 = "20 16 64 30 50 46" + gen, k2 = "24 18 56 34 62 30" + gen;
+            Bruit(Cles("Quotidien", "Bâtit un château de cartes… qui s'écroule", "0:" + S + ";350:" + k1 + ";700:" + k2 + ";1050:" + k1 + ";1400:" + k2 + ";1750:" + k1 + ";2100:" + k2 + ";2450:10 6 70 10 66 14" + gen + ";2850:8 4 70 8 66 12" + gen + ";3050:-14 -20 120 40 -120 -40" + gen + ";3500:22 30 130 135 -130 -135" + gen + ";4000:24 34 130 137 -130 -137" + gen + ";4400:" + S, "cartes"), "aie", 0.67);
+            Osc("Quotidien", "Marteau-piqueur", "12 16 56 20 52 26 20 -18 -18 -14", "12 18 52 28 48 34 20 -20 -18 -16 2", 0.09, 30, "piqueur");
+            Osc("Quotidien", "Donne à manger à un animal", "16 14 70 20 -20 40" + gen, "22 18 62 26 -20 40" + gen, 1.0, 5, "mouton");
+            Osc("Quotidien", "Caresse un chat", "24 20 40 20 -20 40" + gen, "24 24 58 4 -20 40" + gen, 0.8, 6, "chat");
+            Ajouter("Quotidien", "Grimpe à l'échelle et redescend", 5.0, 1, t =>
+            {
+                double h = t < 0.42 ? Lisse(t / 0.42) : t < 0.58 ? 1 : Lisse((1 - t) / 0.42);
+                double f = 2 * Math.PI * 4 * h, s = Math.Sin(f), bout = t > 0.44 && t < 0.56 ? 1 : 0;
+                double[] p = L("6 -10 130 10 110 30 40 -60 20 -40 0 0 -2");
+                p[I.Ep1] = 128 + 30 * s; p[I.Co1] = 14; p[I.Ep2] = 128 - 30 * s; p[I.Co2] = 14;
+                p[I.Ha1] = 34 + 30 * s; p[I.Ge1] = -50 - 30 * s; p[I.Ha2] = 34 - 30 * s; p[I.Ge2] = -50 + 30 * s;
+                p[I.Air] = 72 * h;
+                if (bout > 0) { double w = Math.Sin(2 * Math.PI * (t - 0.44) / 0.12); p[I.Ep2] = -130 + 20 * w; p[I.Co2] = -20; p[I.Tete] = -20; }      // tout en haut, il fait coucou
+                return p;
+            }).Objet = "echelle";
+            Bruit(Cles("Quotidien", "Le téléphone sonne en pleine sieste", "0:" + Dos + ";700:" + Dos + ";850:10 -20 30 5 30 -5 24 -10 20 -10 0 -72;1050:" + Dos + ";1300:-10 0 60 60 -30 -8" + asol + ";1600:-8 6 78 138 -30 -8" + asol + ";2600:-4 16 76 140 -30 -8" + asol + ";2900:-14 -10 110 20 -30 -8" + asol + ";3200:0 10 25 5 28 -5 15 0 12 0 0 -60;3500:" + Dos, "exclam"), "note", 0.2);
+            Bruit(Cles("Quotidien", "Saute pour attraper un biscuit trop haut", "0:" + S + ";300:-2 -20 172 0 -10 12 3 0 -3 0 6;700:-4 -24 178 0 -30 30 3 0 -3 0 8;900:" + Cr + ";1100:-4 -20 178 0 -40 20 6 -20 -10 -40 34;1300:" + Cr + ";1550:-4 -20 178 0 -40 20 6 -20 -10 -40 56;1800:" + Cr + ";2100:0 4 60 124 -10 12" + st + ";2300:0 10 64 136 -10 12" + st + ";2500:0 4 60 124 -10 12" + st + ";2800:" + S, "etagere"), "saut", 0.5);
+            Cles("Quotidien", "Cherche son meilleur profil", "0:-4 -6 115 14 -35 105 10 0 -8 0;500:-4 -6 115 14 -35 105 10 0 -8 0;750:10 16 110 10 60 120 14 -20 -10 -6;1250:10 16 110 10 60 120 14 -20 -10 -6;1500:-14 -20 120 6 -150 -40 20 -10 -10 -10;2000:-14 -20 120 6 -150 -40 20 -10 -10 -10;2250:4 -14 118 8 -35 105 40 -70 -4 0;2750:4 -14 118 8 -35 105 40 -70 -4 0;3000:-4 -6 115 14 -35 105 10 0 -8 0", "telephone");
+            Bruit(Osc("Quotidien", "Tire la corde de la cloche", "-4 -20 176 0 168 10 8 0 -8 0", "26 14 70 50 60 60 40 -66 24 -60", 0.9, 6, "cloche"), "note", 0.5);
+            Bruit(Cles("Quotidien", "Secoue une fiole, qui explose", "0:" + S + ";300:0 10 70 90 -10 12" + st + ";420:0 10 84 70 -10 12" + st + ";540:0 10 70 90 -10 12" + st + ";660:0 10 84 70 -10 12" + st + ";780:0 10 70 90 -10 12" + st + ";900:0 10 84 70 -10 12" + st + ";1100:0 18 70 90 -10 12" + st + ";1250:-26 -30 130 20 -130 -20 20 -20 -24 -10 10 0 -14;1500:-20 -20 110 40 -110 -40 16 -10 -20 -8 0 0 -14;1900:30 24 60 110 50 120 14 -14 -12 -12 0 0 -8;2050:14 10 60 110 50 120 10 -8 -10 -8 0 0 -6;2200:32 26 60 110 50 120 14 -14 -12 -12;2700:" + S, "fiole"), "coup", 0.44);
+            Cles("Quotidien", "Tend une émeraude et attend son échange", "0:" + S + ";300:6 4 88 4 -10 12 8 0 -8 0;1200:8 10 86 4 -10 12 8 0 -8 0;1500:-4 -10 60 60 -35 105 8 0 -8 0;1750:-4 -10 60 60 -35 105 26 -4 -8 0;1900:-4 -10 60 60 -35 105 8 0 -8 0;2050:-4 -10 60 60 -35 105 26 -4 -8 0;2300:6 4 88 4 80 10 8 0 -8 0;2900:-6 -14 150 20 -150 -20 8 0 -8 0 10;3300:" + S, "item:emerald");
+            Bruit(Osc("Quotidien", "Frappe un bloc musical", "16 4 100 40 -20 40" + gen, "20 12 66 6 -20 40" + gen, 0.6, 8, "blocmusical"), "note", 0.5);
+
+            // --- émotions
+            Osc("Émotions", "Voit double, tend la main dans le vide", "-8 -12 94 6 -20 30 12 -8 -10 -6 0 0 -5", "10 12 84 20 -30 20 10 -6 -12 -8 0 0 5", 1.2, 4, "question");
+            Cles("Émotions", "Se relève, retombe, et se relève encore", "0:" + Ventre + ";400:" + Ventre + ";800:" + Planche + ";1000:" + Planche + ";1200:" + Ventre + ";1700:" + Ventre + ";2100:" + Planche + ";2500:30 14 40 20 60 60" + gen + ";2900:44 14 30 10 40 60 40 -60 0 -40;3300:20 10 10 20 -10 20 14 -14 -8 -10;3700:-4 -12 170 0 -35 60 8 0 -8 0;4200:-4 -14 174 0 -35 60 8 0 -8 0;4600:" + S);
+            Osc("Émotions", "Rit sur le dos en battant des pieds", "0 -6 60 110 56 114 110 -40 60 -90 0 -82", "4 4 66 104 62 108 60 -90 110 -40 0 -78", 0.24, 14);
+            Cles("Émotions", "Reste bouche bée, puis applaudit", "0:" + S + ";200:-12 -14 30 10 -30 10" + st + ";1200:-14 -18 30 10 -30 10" + st + ";1400:0 -4 60 60 66 54" + st + ";1520:0 -4 80 30 50 80" + st + ";1640:0 -4 60 60 66 54" + st + ";1760:0 -4 80 30 50 80" + st + ";1880:0 -6 60 60 66 54" + st + ";2000:0 -6 80 30 50 80" + st + ";2120:0 -6 60 60 66 54" + st + ";2240:0 -6 80 30 50 80" + st + ";2600:" + S);
+            Cles("Émotions", "Trahi, recule la main sur le cœur", "0:" + S + ";200:-14 -14 -20 150 -40 20 10 -10 -20 -10;700:-10 -10 -22 152 -50 20 -20 -10 20 -20 0 0 -14;1200:-12 -4 -22 152 -50 20 20 -20 -20 -10 0 0 -26;1900:14 26 -16 152 -20 20 8 -8 -8 -8 0 0 -28;2700:16 30 -16 152 -20 20 8 -10 -8 -10 0 0 -28;3100:6 10 30 60 -10 20 20 -20 -14 -6 0 0 -14;3500:" + S);
+            Cles("Émotions", "Se réveille sans se souvenir de rien", "0:" + Dos + ";600:" + Dos + ";1000:-10 10 -30 -8 -40 -8" + asol + ";1400:-10 -30 -30 -8 -40 -8" + asol + ";1800:-10 26 -30 -8 -40 -8" + asol + ";2200:0 24 60 70 50 80" + asol + ";2800:0 26 62 60 48 90" + asol + ";3200:0 10 150 115 -40 -8" + asol + ";3800:0 -6 150 125 -40 -8" + asol + ";4200:" + Cr + ";4500:" + S, "question");
+            Bruit(Cles("Émotions", "Découvre ses pouvoirs", "0:" + S + ";300:6 22 56 70 46 80" + st + ";900:4 24 66 56 56 66" + st + ";1300:10 10 40 100 30 110 14 -20 -8 -20;1700:12 14 36 106 26 116 16 -24 -10 -24;1900:-10 -20 120 20 -120 -20 14 -10 -14 -10 16;2500:-12 -24 130 14 -130 -14 12 -14 -12 -14 24;2900:-4 -6 60 40 -60 -40 10 -10 -10 -10;3300:" + S, "aura"), "energie", 0.55);
+            Osc("Émotions", "Trépigne sur la ligne de départ", "40 -20 60 60 -50 60 40 -60 -24 -20", "44 -26 50 70 -60 50 44 -70 -20 -30 3", 0.2, 16, "exclam");
+            Osc("Émotions", "Fait ses adieux, la main contre la vitre", "8 10 96 20 -10 12", "10 20 98 24 -10 12", 2.0, 3);
+            Cles("Émotions", "Reprend courage et serre le poing", "0:22 34 10 10 -6 10 10 -10 -4 -10;800:24 36 10 10 -6 10 10 -12 -4 -12;1300:-8 -16 20 30 -20 30" + st + ";1900:-12 -20 20 30 -20 30" + st + ";2200:4 0 70 110 -20 60 12 -8 -10 -6;2900:4 -4 74 114 -24 64 12 -8 -10 -6;3300:" + S);
+            Osc("Émotions", "Jaloux, tape du pied et détourne la tête", "-6 -22 35 115 45 105 24 -4 -6 0", "-8 -26 37 115 47 105 6 0 -6 0", 0.5, 7);
+            Bruit(Cles("Émotions", "Coup de foudre", "0:" + S + ";200:-10 -10 30 20 -30 20" + st + ";600:-4 0 -22 152 -20 20" + st + ";800:-8 -4 6 126 -20 20" + st + ";1000:-4 0 -22 152 -20 20" + st + ";1200:-8 -4 6 126 -20 20" + st + ";1600:-6 -14 -20 150 -28 158 3 -4 -3 -4 14;2100:0 10 -12 144 -20 150 10 -20 -4 -30 26 0 8;2600:-6 -14 -20 150 -28 158 -4 -30 10 -20 24 0 -8;3100:0 0 -20 150 -28 158 8 -10 -8 -10 8;3400:" + S, "coeur"), "note", 0.1);
+            Cles("Émotions", "Pleure de joie", "0:" + S + ";250:-6 -14 160 -10 -160 10 8 0 -8 0 6;600:-6 -16 164 -6 -164 6 8 0 -8 0;1000:14 22 96 140 -20 20 8 -4 -8 -4;1300:16 26 104 132 -20 20 8 -4 -8 -4;1600:14 22 96 140 -20 20 8 -4 -8 -4;1900:-8 -14 160 -10 -160 10 8 0 -8 0 6;2300:-8 -16 164 -6 -164 6 8 0 -8 0;2700:" + S, "larmes");
+            Cles("Émotions", "Sent qu'on l'observe", "0:" + S + ";150:-4 -8 20 30 -24 30 8 -8 -8 -8;700:-4 -8 20 30 -24 30 8 -8 -8 -8;1000:4 -28 20 30 -24 30 12 -10 -6 -8;1700:4 -28 20 30 -24 30 12 -10 -6 -8;2000:-8 24 20 30 -24 30 6 -8 -12 -10;2700:-8 24 20 30 -24 30 6 -8 -12 -10;3000:0 -6 40 84 -40 -84" + st + ";3500:0 4 36 80 -36 -80" + st + ";3800:" + S, "question");
+            Cles("Émotions", "Reçoit une mauvaise nouvelle au téléphone", "0:" + S + ";300:0 6 76 140 -10 12" + st + ";1000:0 10 76 140 -35 105" + st + ";1200:-10 -10 76 140 -20 20" + st + ";1900:-8 -4 76 140 -20 20" + st + ";2400:14 30 20 20 -6 10 8 -10 -8 -10;2900:22 34 10 10 -2 10 5 -95 -5 -90;3700:26 38 10 8 -2 8 5 -95 -5 -90;4100:" + Cr + ";4400:" + S, "telephone");
+            Bruit(Cles("Émotions", "Danse seul… puis voit qu'on le regarde", "0:-6 -10 150 60 -30 100 20 -20 -10 -10;250:6 -10 -30 100 150 -60 -10 -10 20 -20 4;500:-6 -10 150 60 -30 100 20 -20 -10 -10;750:6 -10 -30 100 150 -60 -10 -10 20 -20 4;1000:-6 -10 150 60 -30 100 20 -20 -10 -10;1250:6 -10 -30 100 150 -60 -10 -10 20 -20 4;1400:0 -20 -30 100 150 -60 -6 -6 14 -10;2100:0 -20 -30 100 150 -60 -6 -6 14 -10;2500:0 14 10 12 -10 12" + st + ";2800:0 14 60 120 -10 12" + st + ";3100:0 -16 -30 -50 -35 -45" + st + ";3700:-4 -24 -30 -50 -35 -45" + st + ";4000:" + S, "note"), "note", 0.1);
+        }
+
+        static void VingtTroisiemeSuite()
+        {
+            const string st = " 6 0 -6 0";
+
+            // --- combat
+            Bruit(Cles("Combat", "Attrape au lasso et tire", "0:" + G + ";200:-4 -10 170 10 40 90 14 -10 -14 -8;340:-4 -14 200 10 40 90 14 -10 -14 -8;480:-4 -10 160 10 40 90 14 -10 -14 -8;620:-4 -14 200 10 40 90 14 -10 -14 -8;820:20 4 96 0 40 60 34 -36 -24 -10;1150:18 4 94 0 60 30 32 -34 -24 -10;1400:-20 -4 60 90 50 100 10 -30 -30 -20;1600:-10 -2 80 40 70 50 14 -30 -28 -18;1800:-24 -6 56 96 46 106 8 -34 -32 -24;2150:" + G, "lasso"), "swish", 0.38);
+            Bruit(Cles("Combat", "Épée : bloque et repousse", "0:" + G + ";200:-6 0 100 60 96 64 12 -16 -20 -14;600:-10 4 96 66 92 70 10 -20 -24 -18 0 0 -6;800:24 0 92 4 88 8 36 -38 -28 -8 0 0 10;1100:24 0 92 4 88 8 36 -38 -28 -8 0 0 10;1500:" + G, "epee"), "coup", 0.14);
+            Cles("Combat", "Épée : ruée en avant", "0:" + G + ";250:34 -6 -60 -10 50 100 50 -70 -10 -40;300:34 -6 -60 -10 50 100 50 -70 -10 -40;450:40 0 94 0 -40 20 60 -50 -44 -4 0 0 50;750:36 0 92 0 -40 20 56 -48 -42 -4 0 0 50;1050:4 0 60 60 40 90 14 -20 -14 -14 0 0 26;1400:" + G, "epee");
+            Bruit(Cles("Combat", "Épée : salto et frappe plongeante", "0:" + G + ";200:" + Cr + ";400:" + Boule + " 60 120;600:" + Boule + " 84 270;780:30 10 170 10 166 14 40 -60 10 -60 60 360;930:44 6 50 0 46 4 60 -80 -10 -50 0 360;1250:44 6 50 0 46 4 60 -80 -10 -50 0 360;1550:" + G + " 0 360", "epee"), "coup", 0.58);
+            Cles("Combat", "Épée : dévie une volée de flèches", "0:" + G + ";130:-4 0 150 30 50 110 14 -15 -14 -10;260:8 4 50 -10 50 110 18 -20 -16 -10;390:-6 -6 120 40 50 110 12 -14 -16 -10;520:4 0 80 -30 50 110 16 -16 -14 -10;650:-8 -8 170 20 50 110 12 -14 -16 -12;780:10 6 40 0 50 110 20 -24 -16 -10;910:-4 0 130 40 50 110 14 -15 -14 -10;1040:6 0 70 -20 50 110 16 -18 -14 -10;1400:" + G, "parefleches");
+            Cles("Combat", "Épée : moulinet, puis dans le dos", "0:" + G + ";200:0 0 90 0 -10 12 8 0 -8 0;350:0 0 180 0 -10 12 8 0 -8 0;500:0 0 270 0 -10 12 8 0 -8 0;650:0 0 360 0 -10 12 8 0 -8 0;800:0 0 450 0 -10 12 8 0 -8 0;1000:-4 -4 540 60 -10 12 8 0 -8 0;1250:-4 -6 540 130 -10 12 8 0 -8 0;1700:-4 -8 540 132 -35 105 8 0 -8 0;2000:-4 -8 540 132 -35 105 8 0 -8 0", "epee");
+            Bruit(Cles("Combat", "Grappin : se propulse et frappe", "0:" + G + ";200:-4 -10 140 0 -20 40 14 -10 -14 -8;500:-4 -12 146 0 -20 40 14 -14 -14 -12;700:10 -10 150 0 -40 20 10 -40 -10 -60 60 20;950:0 -20 60 110 50 110 86 0 -10 -70 70 -20 30;1100:0 -10 60 110 50 110 70 -30 0 -80 40 -10 30;1250:" + Cr + " 0 0 20;1600:" + G, "grappin"), "swish", 0.12);
+            Bruit(Cles("Combat", "Coup de pied plongeant", "0:" + G + ";200:" + Cr + ";450:0 -10 60 80 -60 40 60 -110 40 -100 88;650:-24 10 -50 30 40 90 44 0 70 -120 60 0 8;850:-24 10 -50 30 40 90 44 0 70 -120 6 0 24;1000:" + Cr + " 0 0 14;1300:" + G), "coup", 0.65);
+            Cles("Combat", "Ruée, puis déluge de coups", "0:" + G + ";180:34 -10 -50 60 -60 70 50 -70 -30 -30;340:20 0 92 0 60 110 40 -40 -34 -8 0 0 34;440:20 0 60 110 92 0 40 -40 -34 -8 0 0 34;540:20 0 92 0 60 110 40 -40 -34 -8 0 0 36;640:20 0 60 110 92 0 40 -40 -34 -8 0 0 36;740:20 0 92 0 60 110 40 -40 -34 -8 0 0 38;840:20 0 60 110 92 0 40 -40 -34 -8 0 0 38;980:8 0 -60 60 60 110 20 -30 -20 -20 0 0 34;1120:30 6 96 0 40 110 46 -46 -36 -6 0 0 42;1400:20 4 90 0 40 110 36 -36 -30 -6 0 0 34;1750:" + G);
+            Bruit(Cles("Combat", "Frappe le sol des deux poings", "0:" + G + ";250:-14 -16 170 20 166 24 10 -8 -14 -10;420:-10 -14 174 10 170 14 20 -40 0 -40 40;640:56 10 40 0 36 4 66 -112 50 -100;1100:56 10 40 0 36 4 66 -112 50 -100;1500:" + G, "onde"), "coup", 0.42);
+            Osc("Combat", "Se protège dans un champ de force", "12 10 110 60 104 66 24 -36 -16 -24", "16 14 106 66 100 72 28 -44 -12 -30", 0.5, 8, "champ");
+            Osc("Combat", "Tire sur ses chaînes", "34 6 -60 0 -70 0 40 -44 -30 -10 0 0 6", "16 0 -74 10 -84 10 30 -36 -24 -14", 0.8, 7, "enchaine");
+            Bruit(Cles("Combat", "Brise ses chaînes", "0:" + S + ";300:30 6 -60 0 -70 0 40 -44 -30 -10 0 0 4;600:20 4 -70 10 -80 10 34 -40 -26 -14;900:36 10 -60 0 -70 0 42 -48 -30 -10 0 0 6;1200:40 14 -56 0 -66 0 44 -52 -30 -10 0 0 8;1400:-12 -24 120 30 -120 -30 16 -8 -18 -8;2000:-16 -30 130 20 -130 -20 18 -8 -20 -8;2500:" + S, "chaines"), "coup", 0.55);
+            Cles("Combat", "Se dégage d'une prise", "0:-10 -10 50 110 46 114 10 -10 -14 -10;150:-4 -6 50 110 46 114 14 -10 -10 -10 0 0 4;300:-12 -10 50 110 46 114 8 -10 -16 -10 0 0 -4;450:-4 -6 50 110 46 114 14 -10 -10 -10 0 0 4;600:24 20 60 100 56 104 24 -36 -10 -24;780:-20 -20 -70 -20 60 100 10 -10 -20 -14;950:20 0 -20 40 90 0 30 -36 -24 -10 0 0 8;1300:" + G);
+            Bruit(Cles("Combat", "Dessine une créature et la lance à l'attaque", "0:" + S + ";250:0 -4 60 30 -10 12 8 0 -8 0;450:0 -10 110 40 -10 12 8 0 -8 0;650:-2 -18 170 10 -10 12 8 0 -8 0;850:-4 -14 200 -20 -10 12 8 0 -8 0;1050:0 -4 130 -40 -10 12 8 0 -8 0;1250:2 4 70 0 -10 12 8 0 -8 0;1450:-8 -8 -50 60 40 60 12 -10 -14 -8;1650:24 0 94 0 -50 20 38 -38 -28 -8 0 0 8;2300:24 -2 96 0 -50 20 38 -38 -28 -8 0 0 8;2700:" + S, "creature"), "energie", 0.6);
+            Cles("Combat", "Trois coups en plein vol", "0:" + G + ";200:" + Cr + ";400:0 -6 60 100 55 110 60 -100 40 -90 66;520:10 0 92 0 55 110 60 -100 30 -80 76;640:10 0 55 110 92 0 30 -80 60 -100 78;760:-10 -6 60 100 40 90 86 0 30 -110 70;900:6 0 60 80 50 80 40 -60 10 -50 40;1080:" + Cr + ";1350:" + G);
+            Bruit(Cles("Combat", "Lance : charge et double estoc", "0:" + G + ";250:-6 -4 20 60 -60 120 14 -20 -20 -16;420:26 0 62 0 -20 110 40 -42 -32 -8 0 0 14;600:6 0 20 60 -60 120 20 -26 -20 -14 0 0 6;760:30 0 64 0 -16 106 44 -46 -34 -8 0 0 18;1050:28 0 62 0 -18 108 42 -44 -32 -8 0 0 16;1400:" + G, "baton2"), "swish", 0.26);
+            Bruit(Cles("Combat", "Claque des mains, onde de choc", "0:" + G + ";300:-12 -14 92 0 -92 0 16 -10 -16 -10;450:-14 -16 100 0 -100 0 16 -12 -16 -12;580:10 4 84 4 80 8 22 -24 -18 -12;950:10 6 84 4 80 8 22 -24 -18 -12;1350:" + G, "onde"), "coup", 0.43);
+            Cles("Combat", "Pare en reculant", "0:" + G + ";180:-6 2 110 70 60 90 -14 -20 20 -16 0 0 -10;340:" + G + " 0 0 -16;520:-6 2 60 90 110 70 -14 -20 20 -16 0 0 -26;680:" + G + " 0 0 -30;860:-8 0 110 70 60 90 -14 -20 20 -16 0 0 -36;1060:14 0 92 0 50 110 30 -30 -26 -8 0 0 -20;1400:" + G);
+            Bruit(Cles("Combat", "Glisse sous le coup, puis uppercut", "0:" + G + ";200:" + Cr + ";420:-50 30 -40 0 -50 0 88 0 60 -110 0 0 22;700:-50 30 -40 0 -50 0 88 0 60 -110 0 0 40;900:" + Cr + " 0 0 36;1080:-8 -12 172 8 40 110 14 -10 -18 -20 18 0 34;1300:-4 -8 170 8 40 110 14 -10 -18 -20 0 0 24;1650:" + G), "swish", 0.2);
+
+            // --- acrobaties
+            Bruit(Cles("Acrobaties", "Tourne en boule sur place, puis jaillit", "0:" + S + ";200:" + Cr + ";400:" + Boule + " 0 120;1300:" + Boule + " 2 1260;1560:" + Boule + " 74 1500;1800:-4 -10 150 20 -150 -20 20 -30 -10 -30 60 1800;2050:" + Cr + " 0 1800;2350:" + S + " 0 1800"), "grandsaut", 0.55);
+            Bruit(Cles("Acrobaties", "Rebondit de mur en mur", "0:" + S + ";200:20 0 50 60 -50 60 50 -60 -30 -40;400:10 -10 110 20 100 30 60 -60 80 -70 24 -10 40;580:0 -14 150 10 -60 20 20 -40 -30 -20 52 0 4;780:-10 -10 -110 -20 -100 -30 -60 -20 -70 -20 70 10 -40;980:0 -14 160 10 -160 -10 20 -40 -10 -30 100 0 0;1250:6 5 120 40 -120 -40 20 -30 -15 -40 40;1430:" + Cr + ";1730:" + S), "saut", 0.22);
+            Cles("Acrobaties", "Se hisse sur un bloc à la force des bras", "0:" + S + ";300:20 10 80 10 76 14 20 -20 -10 -10 0 0 10;600:30 0 60 10 56 10 10 -40 -10 -60 18 0 18;900:50 0 20 0 16 0 20 -60 -10 -40 40 0 30;1200:30 10 10 20 0 30 80 -110 20 -90 48 0 48;1550:-6 -12 160 -10 -160 10 8 0 -8 0 48 0 54;2200:-8 -16 164 -6 -164 6 8 0 -8 0 48 0 54;2400:" + Cr + " 48 0 48;2650:-6 -10 120 20 -120 -20 30 -50 10 -40 58 0 20;2900:" + Cr + ";3200:" + S, "rebord");
+            Bruit(Cles("Émotions", "Monte sur la plus haute marche du podium", "0:" + S + ";200:" + Cr + ";450:-4 -10 150 20 -150 -20 40 -60 10 -50 72 0 26;700:" + Cr + " 48 0 54;950:-6 -15 160 -10 -160 10 8 0 -8 0 48 0 54;1400:-10 -20 166 -4 -166 4 8 0 -8 0 52 0 54;1900:40 20 60 110 -35 105 8 0 -8 0 48 0 54;2300:-6 -15 160 -10 -160 10 8 0 -8 0 48 0 54;2600:" + Cr + " 48 0 54;2850:-6 -10 120 20 -120 -20 30 -50 10 -40 60 0 24;3100:" + Cr + ";3400:" + S, "vainqueur"), "tada", 0.26);
+            Bruit(Cles("Acrobaties", "Saut, rebond en l'air et salto", "0:" + S + ";180:" + Cr + ";400:-4 -10 150 20 -160 -10 30 -50 -10 -30 56;540:16 0 -20 20 -30 20 56 -100 46 -94 46;760:" + Boule + " 92 150;960:" + Boule + " 80 290;1180:" + Cr + " 0 360;1480:" + S + " 0 360"), "grandsaut", 0.36);
+            Cles("Acrobaties", "Marche au plafond", "0:" + S + ";200:" + Cr + ";450:" + Boule + " 50 110;750:0 0 170 0 -170 0 26 -6 -26 -30 60 180;1100:0 0 -170 10 170 10 -26 -30 26 -6 60 180;1450:0 0 170 0 -170 0 26 -6 -26 -30 60 180;1800:0 0 -170 10 170 10 -26 -30 26 -6 60 180;2150:0 0 170 0 -170 0 10 -6 -10 -10 60 180;2400:" + Boule + " 60 280;2650:" + Cr + " 0 360;2950:" + S + " 0 360");
+            // un looping : les pieds suivent un cercle ; la hauteur est celle de la hanche, sur un cercle plus petit
+            Ajouter("Acrobaties", "Court dans un looping", 1.7, 1, t =>
+            {
+                double a = 2 * Math.PI * t, f = 2 * Math.PI * 6 * t, s = Math.Sin(f), c = Math.Cos(f);
+                const double grand = 80, hanche = 38;
+                double[] p = L("12 -6 0 0 0 0 0 0 0 0");
+                p[I.Ep1] = -50 * s; p[I.Co1] = 80; p[I.Ep2] = 50 * s; p[I.Co2] = 80;
+                p[I.Ha1] = 44 * s; p[I.Ha2] = -44 * s; p[I.Ge1] = -10 - 80 * Math.Max(0, c); p[I.Ge2] = -10 - 80 * Math.Max(0, -c);
+                p[I.Rot] = -360 * t;
+                Dessin.Os o = Dessin.Calculer(p, false);
+                p[I.X] = (grand - hanche) * Math.Sin(a);
+                p[I.Air] = Math.Max(0, grand - (grand - hanche) * Math.Cos(a) + o.Hanche.Y);
+                return p;
+            });
+            Cles("Acrobaties", "Vol plané, puis roulade", "0:" + S + ";200:" + Cr + ";450:-6 -20 92 0 -92 0 -6 0 -14 0 70 60;850:-6 -20 96 0 -96 0 -10 0 -10 0 56 76;1050:20 10 150 10 146 14 30 -30 20 -20 14 110;1220:" + Boule + " 0 200;1400:" + Boule + " 0 300;1560:" + Cr + " 0 360;1860:" + S + " 0 360");
+            Bruit(Cles("Acrobaties", "Chute libre, puis se réceptionne", "0:" + S + ";200:" + Cr + ";550:-4 -10 170 0 -170 0 4 0 -4 0 120;900:0 -20 100 40 -100 -40 20 -60 10 -70 150 84;1150:0 -24 120 20 -80 -60 0 -70 30 -50 148 88;1400:0 -20 80 60 -120 -20 30 -50 0 -70 146 84;1650:0 -24 120 20 -80 -60 0 -70 30 -50 140 88;1950:" + Boule + " 70 220;2200:" + Cr + " 0 360;2500:" + S + " 0 360"), "atterrit", 0.87);
+            Bruit(Cles("Acrobaties", "Atterrit en héros et relève la tête", "0:" + S + ";200:" + Cr + ";500:-4 -10 170 0 -60 20 10 -20 -10 -40 100;800:6 5 140 20 -120 -40 20 -30 -15 -40 40;920:32 14 20 0 -105 -15 70 -120 -10 -100;1600:34 18 20 0 -105 -15 70 -120 -10 -100;1900:32 -34 20 0 -105 -15 70 -120 -10 -100;2500:32 -36 20 0 -105 -15 70 -120 -10 -100;2900:" + S), "atterrit", 0.31);
+            Osc("Acrobaties", "Passe d'une main sur l'autre, tête en bas", "0 10 180 0 100 10 30 -40 -20 -10 0 172", "0 10 100 10 180 0 -20 -10 30 -40 0 188", 0.7, 6);
+
+            // --- sport
+            Func<double, double[]> course = Course.Pose;
+            Ajouter("Sport", "Court sur un tapis de course", 0.46, 16, t => course(t)).Objet = "tapis";
+            Anim culbute = Cles(null, "Culbute", "0:30 -10 120 20 -60 20 60 -40 -50 -30 0 0 -20;250:-30 -20 130 0 -130 0 60 -10 20 -20 14 -30 -50;450:" + Dos + " -74;1300:" + Dos + " -74;1700:-10 0 -30 -8 -40 -8 90 0 84 0 0 0 -60;2100:" + Cr + " 0 0 -40;2500:" + S);
+            Bruit(Ajouter("Sport", "Tapis de course : trop vite, il est éjecté", 5.0, 1, t =>
+            {
+                if (t >= 0.5) return culbute.Pose((t - 0.5) / 0.5);
+                double u = t / 0.5, tours = 2 + 7 * u * u * u + 3 * u;      // il accélère, s'affole, et recule peu à peu
+                double[] p = course(tours - Math.Floor(tours));
+                p[I.X] = 10 * u - 30 * u * u; p[I.Torse] += 14 * u;
+                if (u > 0.7) { p[I.Ep1] = 120 + 40 * Math.Sin(40 * u); p[I.Ep2] = -120 + 40 * Math.Sin(40 * u + 2); }
+                return p;
+            }), "glisse", 0.5);
+            Trouver("Tapis de course : trop vite, il est éjecté").Objet = "tapis";
+            Bruit(Cles("Sport", "Franchit la ligne d'arrivée", "0:24 0 60 80 -50 60 60 -70 -40 -20 4;150:24 0 -50 60 60 80 -40 -20 60 -70 4;300:24 0 60 80 -50 60 60 -70 -40 -20 4;450:24 0 -50 60 60 80 -40 -20 60 -70 4;600:-16 -24 150 0 -150 0 50 -40 -30 -20 6;900:-18 -28 156 0 -156 0 20 -20 -20 -20;1500:-8 -16 160 -10 -160 10 8 0 -8 0;1900:46 16 28 0 22 0 14 -12 -4 -12;2300:50 18 28 0 22 0 14 -14 -4 -14;2700:46 16 28 0 22 0 14 -12 -4 -12;3100:" + S, "arrivee"), "tada", 0.2);
+            Osc("Sport", "Escalade la glace au piolet", "4 -12 160 10 100 60 70 -90 10 -20 16", "4 -16 100 60 160 10 20 -30 70 -90 30", 0.8, 6, "piolet");
+            Cles("Sport", "Échauffement de ninja", "0:" + S + ";300:0 0 60 110 60 110" + st + ";600:20 16 60 110 60 110" + st + ";900:0 -4 60 110 60 110" + st + ";1150:14 0 90 0 -90 0 60 -90 -40 -4;1700:14 0 92 0 -92 0 62 -94 -42 -4;1950:0 0 60 100 55 110 14 -14 -14 -10;2150:-24 -6 60 90 40 80 110 0 -8 -10;2450:-24 -6 60 90 40 80 112 0 -8 -10;2700:0 0 60 100 55 110 14 -14 -14 -10;2950:0 0 60 110 60 110" + st + ";3300:" + S, "bandeau");
+            Osc("Sport", "Posture de la grue, bandeau au vent", "0 -4 120 20 -120 -20 90 -100 0 0", "4 -8 134 -10 -134 10 96 -108 0 -4", 1.6, 4, "bandeau");
+
+            // --- danses
+            Ajouter("Danses", "Danse du bonhomme gonflable", 1.0, 8, t =>
+            {
+                double f = 2 * Math.PI * t;
+                double[] p = L("0 0 150 0 -150 0 6 0 -6 0");
+                p[I.Torse] = 26 * Math.Sin(f); p[I.Tete] = 30 * Math.Sin(f - 0.9); p[I.Ep1] = 140 + 40 * Math.Sin(2 * f); p[I.Co1] = 50 * Math.Sin(2 * f - 1.1);
+                p[I.Ep2] = -140 + 40 * Math.Sin(2 * f + 1.4); p[I.Co2] = 50 * Math.Sin(2 * f + 0.3); p[I.Ha1] = 6 - 8 * Math.Sin(f); p[I.Ha2] = -6 - 8 * Math.Sin(f); p[I.Ge1] = p[I.Ge2] = -10 * Math.Abs(Math.Sin(f));
+                return p;
+            }).Objet = "ventilo";
+            Osc("Danses", "Danse de l'épouvantail", "0 14 90 -80 -90 80 10 -14 -10 -14", "0 -14 90 -50 -90 50 20 -34 -4 -6", 0.6, 10, "chapeau");
+            Bruit(Osc("Danses", "Danse des mineurs", "-6 -8 150 40 -35 105 40 -60 -8 -6", "14 10 50 10 -35 105 -8 -6 40 -60", 0.5, 12, "pioche"), "coup", 0.5);
+            Osc("Danses", "Danse du roi", "-8 -10 60 80 -35 105 40 -50 -8 -4 0 0 -5", "8 -10 -35 105 60 80 -8 -4 40 -50 0 0 5", 0.6, 10, "couronne");
+            Osc("Danses", "Danse du cuisinier", "0 -8 150 30 60 90 30 -40 -10 -8 4", "0 8 60 90 150 30 -10 -8 30 -40 4", 0.45, 12, "toque");
+            Osc("Danses", "Danse du héros, cape au vent", "-6 -14 176 0 -35 105 24 -30 -10 -6", "10 -6 92 0 -35 105 -8 -4 30 -36 6", 0.5, 10, "cape");
+            Cles("Danses", "Solo sous un projecteur", "0:0 0 30 30 -30 30" + st + ";500:-10 -20 140 10 -60 10 20 -10 -14 -4;1000:20 10 60 -10 -140 -10 60 -70 -30 -6;1500:-6 -10 120 20 -120 -20 90 -110 0 -4;2000:0 -14 176 0 -176 0 2 0 -2 0 20;2300:20 10 -60 0 -80 0 50 -80 -20 -40;2800:-16 -24 150 0 -40 10 20 -10 -20 -6;3400:60 20 -30 0 -40 0 10 0 -20 -10;4000:0 0 30 30 -30 30" + st, "projecteur");
+            Cles("Danses", "Shim sham", "0:0 0 40 60 -30 60" + st + ";200:0 0 60 50 -50 50 30 -4 -6 -10 0 0 4;400:0 0 40 60 -30 60" + st + ";600:0 0 -30 60 60 50 -6 -10 30 -4 0 0 -4;800:0 0 40 60 -30 60" + st + ";950:8 0 60 80 60 80 34 -60 -8 -10;1100:0 0 40 60 -30 60 -10 -20 14 -6;1250:8 0 60 80 60 80 -8 -10 34 -60;1400:0 -8 150 10 -150 -10 10 0 -10 0 8;1600:0 0 40 60 -30 60" + st, "note");
+            Cles("Danses", "Hustle", "0:-6 -12 -35 105 150 -10 20 -10 -10 -4;300:8 6 -35 105 30 -20 -8 -4 24 -14;600:-6 -12 -35 105 150 -10 20 -10 -10 -4;900:8 6 -35 105 30 -20 -8 -4 24 -14;1200:-6 -12 150 -10 -35 105 -10 -4 20 -10;1500:8 6 30 -20 -35 105 24 -14 -8 -4;1800:-6 -12 150 -10 -35 105 -10 -4 20 -10;2100:8 6 30 -20 -35 105 24 -14 -8 -4;2400:-6 -12 -35 105 150 -10 20 -10 -10 -4", "note");
+            Osc("Danses", "Danse du crabe", "20 0 110 80 -110 -80 80 -110 20 -100 0 0 -9", "20 0 130 50 -130 -50 20 -100 80 -110 0 0 9", 0.5, 12, "pinces");
+
+            Ralenti("Épée : salto et frappe plongeante", "Épée : ruée en avant", "Coup de pied plongeant", "Trois coups en plein vol", "Frappe le sol des deux poings", "Brise ses chaînes", "Grappin : se propulse et frappe", "Glisse sous le coup, puis uppercut",
+                "Rebondit de mur en mur", "Saut, rebond en l'air et salto", "Court dans un looping", "Vol plané, puis roulade", "Atterrit en héros et relève la tête", "Tourne en boule sur place, puis jaillit");
+        }
+
         // ------------------------------------------------------------ combinaisons : démarches x bras, postures x gestes, sauts x bras, enchaînements
 
         static double Lisse(double u) { u = Math.Max(0, Math.Min(1, u)); return u * u * (3 - 2 * u); }
@@ -1787,9 +2068,9 @@ namespace MascotteStickman
         static void Combinaisons()
         {
             // --- quatorze démarches, vingt-quatre façons de tenir ses bras
-            var nomsAllures = new[] { "Marche chaloupée", "Pas glissés", "Grandes foulées", "Petits sauts", "Pas lourds", "Trottinement", "Marche en canard", "Galop", "Marche raide", "Course légère", "Grand trot", "À petits pas", "À reculons", "Pas de velours" };
-            var vitesses = new double[] { 55, 60, 130, 100, 40, 130, 34, 170, 55, 220, 110, 40, -55, 45 };
-            var periodes = new[] { 1.1, 1.0, 0.9, 0.55, 1.3, 0.42, 0.7, 0.5, 0.9, 0.46, 0.6, 0.32, 0.95, 1.2 };
+            var nomsAllures = new[] { "Marche chaloupée", "Pas glissés", "Grandes foulées", "Petits sauts", "Pas lourds", "Trottinement", "Marche en canard", "Galop", "Marche raide", "Course légère", "Grand trot", "À petits pas", "À reculons", "Pas de velours", "Marche sautée", "Marche en fentes" };
+            var vitesses = new double[] { 55, 60, 130, 100, 40, 130, 34, 170, 55, 220, 110, 40, -55, 45, 105, 62 };
+            var periodes = new[] { 1.1, 1.0, 0.9, 0.55, 1.3, 0.42, 0.7, 0.5, 0.9, 0.46, 0.6, 0.32, 0.95, 1.2, 0.8, 1.4 };
             var allures = new[]
             {
                 Allure(24, 34, 0, 0, -2, 0, 9), Allure(28, 5, 4, 0, 6, 0, 2), Allure(44, 40, 0, 0, 6, 3, 2), Allure(26, 70, 0, 0, 2, 17, 2), Allure(22, 50, 6, 4, 12, 0, 6), Allure(22, 62, 4, 2, 8, 3, 1), Allure(16, 12, 92, 56, 14, 0, 6),
@@ -1798,9 +2079,15 @@ namespace MascotteStickman
                 Allure(28, 0, 0, 0, 0, 0, 1), Allure(40, 90, 4, 2, 12, 8, 2),
                 (f, s, c, p) => { double u = Math.Max(0, s), d = Math.Max(0, -s); p[I.Ha1] = -8 + 74 * u; p[I.Ge1] = -6 - 90 * u; p[I.Ha2] = -8 + 74 * d; p[I.Ge2] = -6 - 90 * d; p[I.Air] = 6 * Math.Abs(s); p[I.Torse] = -4; p[I.Ep1] = 30 * d - 20 * u; p[I.Co1] = 70; p[I.Ep2] = 30 * u - 20 * d; p[I.Co2] = 70; },
                 Allure(10, 22, 4, 2, 4, 0, 1), Allure(22, 30, 4, 0, -4, 0, 2), Allure(24, 60, 30, 22, 20, 0, 3),
+                // marche sautée : un petit saut sur chaque appui ; fentes : il descend, le genou arrière près du sol, puis se relève et change de jambe
+                (f, s, c, p) => { double u = Math.Max(0, s), d = Math.Max(0, -s); p[I.Ha1] = -14 + 78 * u; p[I.Ge1] = -8 - 84 * u; p[I.Ha2] = -14 + 78 * d; p[I.Ge2] = -8 - 84 * d; p[I.Air] = 15 * Math.Abs(s); p[I.Torse] = 4; p[I.Ep1] = 44 * d - 24 * u; p[I.Co1] = 40; p[I.Ep2] = 44 * u - 24 * d; p[I.Co2] = 40; },
+                (f, s, c, p) => { double u = Math.Max(0, s), d = Math.Max(0, -s); p[I.Ha1] = 74 * u - 14 * d; p[I.Ge1] = -8 - 78 * u - 84 * d; p[I.Ha2] = 74 * d - 14 * u; p[I.Ge2] = -8 - 78 * d - 84 * u; p[I.Torse] = 5; p[I.Ep1] = 40 * d - 30 * u; p[I.Co1] = 60; p[I.Ep2] = 40 * u - 30 * d; p[I.Co2] = 60; },
             };
             var nomsPort = new[] { "bras croisés", "mains sur les hanches", "mains dans le dos", "bras ballants", "en applaudissant", "poings en l'air", "bras en avion", "en saluant", "en haussant les épaules", "mains sur la tête", "en se grattant la tête", "coucou des deux mains",
-                "en boxant", "bras en moulin", "en jouant du tambour", "une main en visière", "le doigt pointé devant", "bras en V", "mains dans les poches", "en se frottant les mains", "en claquant des doigts", "en battant des ailes", "en chantant", "en réfléchissant" };
+                "en boxant", "bras en moulin", "en jouant du tambour", "une main en visière", "le doigt pointé devant", "bras en V", "mains dans les poches", "en se frottant les mains", "en claquant des doigts", "en battant des ailes", "en chantant", "en réfléchissant",
+                "en tirant une corde", "en faisant tournoyer un lasso", "en portant un carton", "en nageant le crawl",
+                "couronne sur la tête", "cape au vent", "lunettes de soleil", "bandeau de ninja", "casque de chantier", "toque de chef", "mallette à la main", "jetpack au dos" };
+            var costumes = new Dictionary<string, string> { { "couronne sur la tête", "couronne" }, { "cape au vent", "cape" }, { "lunettes de soleil", "lunettes" }, { "bandeau de ninja", "bandeau" }, { "casque de chantier", "casque" }, { "toque de chef", "toque" }, { "mallette à la main", "mallette" }, { "jetpack au dos", "jetpack" } };
             var port = new Action<double, double, double, double[]>[]
             {
                 (f, s, c, p) => { p[I.Ep1] = 35; p[I.Co1] = 115; p[I.Ep2] = 45; p[I.Co2] = 105; },
@@ -1827,6 +2114,20 @@ namespace MascotteStickman
                 (f, s, c, p) => { double w = Math.Sin(2 * f); p[I.Ep1] = 92 + 40 * w; p[I.Co1] = 12 * w; p[I.Ep2] = -92 - 40 * w; p[I.Co2] = -12 * w; },
                 (f, s, c, p) => { p[I.Ep1] = 70 + 14 * s; p[I.Co1] = 40; p[I.Ep2] = -50 + 14 * s; p[I.Co2] = -20; p[I.Tete] -= 12; },
                 (f, s, c, p) => { p[I.Ep1] = 55; p[I.Co1] = 126; p[I.Ep2] = 22; p[I.Co2] = 95; p[I.Tete] += 10; },
+                // tirer une corde : les mains se relaient ; lasso ; carton ; crawl
+                (f, s, c, p) => { double w = Math.Sin(2 * f); p[I.Ep1] = 64 + 24 * w; p[I.Co1] = 40 - 34 * w; p[I.Ep2] = 64 - 24 * w; p[I.Co2] = 40 + 34 * w; },
+                (f, s, c, p) => { p[I.Ep1] = 176 + 22 * Math.Cos(3 * f); p[I.Co1] = 22 * Math.Sin(3 * f); p[I.Ep2] = -35; p[I.Co2] = 105; },
+                (f, s, c, p) => { p[I.Ep1] = 46 + 3 * Math.Sin(2 * f); p[I.Co1] = 50; p[I.Ep2] = 34 + 3 * Math.Sin(2 * f); p[I.Co2] = 60; p[I.Torse] -= 4; },
+                (f, s, c, p) => { p[I.Ep1] = -f * 57.2958; p[I.Co1] = 14; p[I.Ep2] = 180 - f * 57.2958; p[I.Co2] = 14; p[I.Torse] += 10; },
+                // les costumes : couronne (bras royaux), cape (poings sur les hanches), lunettes, bandeau (bras en arrière), casque, toque (il touille), mallette, jetpack (mains sur les manettes)
+                (f, s, c, p) => { p[I.Ep1] = 140; p[I.Co1] = 40 + 16 * Math.Sin(2 * f); p[I.Ep2] = -35; p[I.Co2] = 105; p[I.Tete] -= 4; },
+                (f, s, c, p) => { p[I.Ep1] = -35; p[I.Co1] = 105; p[I.Ep2] = -45; p[I.Co2] = 112; p[I.Torse] -= 4; },
+                (f, s, c, p) => { p[I.Ep1] = -26 * s; p[I.Co1] = 22; p[I.Ep2] = -20; p[I.Co2] = 48; p[I.Tete] += 8 * Math.Sin(2 * f); },
+                (f, s, c, p) => { p[I.Ep1] = -70 + 4 * s; p[I.Co1] = -10; p[I.Ep2] = -62 - 4 * s; p[I.Co2] = -10; p[I.Torse] += 12; },
+                (f, s, c, p) => { double w = Math.Sin(2 * f); p[I.Ep1] = 96 + 8 * w; p[I.Co1] = 4; p[I.Ep2] = -35; p[I.Co2] = 105; },
+                (f, s, c, p) => { p[I.Ep1] = 46 + 12 * Math.Cos(3 * f); p[I.Co1] = 50 + 12 * Math.Sin(3 * f); p[I.Ep2] = 30; p[I.Co2] = 74; },
+                (f, s, c, p) => { p[I.Ep1] = 10 + 8 * s; p[I.Co1] = 2; p[I.Ep2] = 30 * s; p[I.Co2] = 20; },
+                (f, s, c, p) => { p[I.Ep1] = 24; p[I.Co1] = 62; p[I.Ep2] = 18; p[I.Co2] = 66; p[I.Air] += 4 + 4 * Math.Abs(s); },
             };
             for (int i = 0; i < allures.Length; i++)
                 for (int j = 0; j < port.Length; j++)
@@ -1843,11 +2144,13 @@ namespace MascotteStickman
                     });
                     a.Deplace = true;
                     a.Vitesse = vitesses[i];
-                    a.Objet = nomsPort[j] == "en chantant" ? "note" : nomsPort[j] == "en réfléchissant" ? "question" : null;
+                    a.Objet = nomsPort[j] == "en chantant" ? "note" : nomsPort[j] == "en réfléchissant" ? "question" : nomsPort[j] == "en faisant tournoyer un lasso" ? "lassotourne" : nomsPort[j] == "en portant un carton" ? "carton" : null;
+                    string costume;
+                    if (costumes.TryGetValue(nomsPort[j], out costume)) { a.Objet = costume; a.Costume = true; }
                 }
 
             // --- les gestes du haut du corps, mais assis, à genoux ou accroupi
-            string[] debout = { "contrebasse", "douche", "haie", "Accroche", "télescope", "taxi", "à une porte", "écran", "page", "tableau", "S'abrite", "barbecue", "rase devant", "avion", "puits", "debout", "quai", "Dab" };
+            string[] debout = { "contrebasse", "douche", "haie", "Accroche", "télescope", "taxi", "à une porte", "écran", "page", "tableau", "S'abrite", "barbecue", "rase devant", "avion", "puits", "debout", "quai", "Dab", "travers une porte", "sur le mur", "Ajuste sa cape", "contre la vitre" };
             var postures = new[] { "Assis sur un bloc", "Assis par terre", "Un genou à terre", "Accroupi" };
             var basCorps = new[] { L("2 0 0 0 0 0 80 -80 74 -76 22"), L("-8 0 0 0 0 0 90 0 84 0"), L("2 0 0 0 0 0 80 -90 -10 -90"), L("14 0 0 0 0 0 62 -112 52 -104") };
             var gestes = new List<Anim>();
@@ -2320,6 +2623,29 @@ namespace MascotteStickman
             Deux("Chef d'orchestre et violoniste", 110, "Un, deux, trois…", "♪ ♫", "Bravo !", "Merci !",
                 "0:" + S + ";250:-4 -8 150 30 -150 -30 8 0 -8 0;500:4 0 60 50 -60 -50 8 0 -8 0;750:-4 -8 150 30 -150 -30 8 0 -8 0;1000:6 4 60 50 -60 -50 8 0 -8 0;1250:0 -10 170 20 -100 -60 8 0 -8 0;1500:8 6 50 60 -60 -50 8 0 -8 0;1800:0 0 60 60 66 54 6 0 -6 0;1950:0 0 80 30 50 80 6 0 -6 0;2100:0 0 60 60 66 54 6 0 -6 0;2250:0 0 80 30 50 80 6 0 -6 0;2600:" + S,
                 "0:" + S + ";250:-6 20 96 20 60 110 8 0 -8 0;500:-6 20 96 20 84 60 8 0 -8 0;750:-2 20 96 20 60 110 8 0 -8 0;1000:-6 20 96 20 84 60 8 0 -8 0;1250:-10 20 96 20 60 110 8 0 -8 0;1500:-6 20 96 20 84 60 8 0 -8 0;1800:50 20 40 80 -40 -20 10 -6 -10 -8;2150:50 20 40 80 -40 -20 10 -6 -10 -8;2600:" + S, "note@0.1 note@0.28 note@0.46 pop@0.75 pop@0.87");
+            Duo pique = Deux("Pique-nique à deux", 120, "J'ai apporté à manger !", "Miam !", "C'était bon !", "On remet ça ?",
+                "0:" + S + ";300:" + Cr + ";600:-8 4 40 40 -34 0 90 0 84 0;1000:0 10 88 0 -34 0 90 0 84 0;1400:-8 8 62 128 -34 0 90 0 84 0;1700:-6 16 72 140 -34 0 90 0 84 0;2000:-8 8 62 128 -34 0 90 0 84 0;2300:-6 16 72 140 -34 0 90 0 84 0;2700:-14 -16 60 70 -34 0 90 0 84 0;3100:" + Cr + ";3400:" + S,
+                "0:" + S + ";300:" + Cr + ";600:-8 4 40 40 -34 0 90 0 84 0;1100:0 10 86 0 -34 0 90 0 84 0;1600:-6 16 72 140 -34 0 90 0 84 0;1900:-8 8 62 128 -34 0 90 0 84 0;2200:-6 16 72 140 -34 0 90 0 84 0;2700:-16 -16 60 100 50 110 90 0 84 0;3100:" + Cr + ";3400:" + S, "pop@0.3");
+            pique.A.Objet = "item:bread"; pique.B.Objet = "pomme";
+            Deux("Réveille-toi !", 58, "Oh non !", null, "Ouf, tu es là !", "Que s'est-il passé ?",
+                "0:" + S + ";300:-10 -10 110 130 -110 -130 8 0 -8 0;600:34 14 50 20 46 24 80 -90 -10 -90 0 0 6;900:44 18 40 0 36 4 80 -90 -10 -90 0 0 6;1100:34 14 46 14 42 18 80 -90 -10 -90 0 0 6;1300:44 18 40 0 36 4 80 -90 -10 -90 0 0 6;1500:34 14 46 14 42 18 80 -90 -10 -90 0 0 6;1700:44 18 40 0 36 4 80 -90 -10 -90 0 0 6;2000:20 20 50 40 46 44 80 -90 -10 -90 0 0 4;2500:-10 -16 140 20 -140 -20 80 -90 -10 -90;3000:0 0 84 10 -20 20 10 -10 -10 -8;3500:" + S,
+                "0:-16 -10 172 0 -172 0 4 0 -4 0;250:" + Dos + ";900:" + Dos + ";1000:0 -8 25 5 28 -5 15 0 12 0 4 -75;1150:" + Dos + ";1400:0 -8 25 5 28 -5 15 0 12 0 4 -75;1550:" + Dos + ";1800:0 -8 25 5 28 -5 15 0 12 0 4 -75;1950:" + Dos + ";2400:-10 -10 -30 -8 -40 -8 90 0 84 0;2800:0 16 150 115 -40 -8 90 0 84 0;3200:" + Cr + ";3500:" + S, "coup@0.26 coup@0.37 coup@0.49 tada@0.7");
+            Duo duel = Deux("Duel à l'épée", 150, "En garde !", "Quand tu veux !", "Bien joué !", "Beau combat !",
+                "0:" + G + ";250:-10 -5 160 30 55 110 14 -15 -14 -10;400:22 5 110 0 50 115 24 -22 -22 -6 0 0 20;600:" + G + ";800:-10 4 70 70 50 110 10 -20 -24 -18 0 0 -6;1000:" + G + ";1200:-12 -8 170 10 60 100 20 -20 -14 -14;1350:24 4 60 60 50 100 30 -30 -24 -8 0 0 8;1700:26 6 62 58 60 60 32 -32 -26 -8 0 0 12;2100:14 4 56 64 60 60 26 -28 -24 -8 0 0 2;2400:-8 -4 130 40 50 90 10 -20 -24 -16 0 0 -8;2800:0 -8 172 0 -20 20 8 0 -8 0;3200:" + S,
+                "0:" + G + ";250:-6 0 90 60 50 110 12 -16 -20 -14;400:-10 4 70 70 50 110 10 -20 -24 -18 0 0 -6;600:-10 -5 160 30 55 110 14 -15 -14 -10;800:22 5 110 0 50 115 24 -22 -22 -6 0 0 20;1000:" + G + ";1200:-12 -8 170 10 60 100 20 -20 -14 -14;1350:24 4 60 60 50 100 30 -30 -24 -8 0 0 8;1700:14 4 56 64 60 60 26 -28 -24 -8 0 0 2;2100:26 6 62 58 60 60 32 -32 -26 -8 0 0 12;2400:-8 -4 130 40 50 90 10 -20 -24 -16 0 0 -8;2800:0 -8 172 0 -20 20 8 0 -8 0;3200:" + S, "coup@0.125 coup@0.25 coup@0.42");
+            duel.A.Objet = duel.B.Objet = "epee";
+            Duo sacre = Deux("Le couronnement", 70, "Un genou à terre !", null, "Vive le roi !", "Merci, mon peuple !",
+                "0:" + S + ";400:-6 -10 150 20 146 24 8 0 -8 0;900:-6 -10 150 20 146 24 8 0 -8 0;1400:14 16 84 10 80 14 10 -6 -10 -6 0 0 4;1700:16 18 80 10 76 14 10 -6 -10 -6 0 0 4;2000:0 0 40 60 30 70 8 0 -8 0;2400:60 20 -10 5 -15 5 6 0 -6 0;2900:60 20 -10 5 -15 5 6 0 -6 0;3300:" + S,
+                "0:" + S + ";400:10 10 20 60 -10 30 80 -90 -10 -90;900:20 26 40 70 -10 30 80 -90 -10 -90;1700:20 26 40 70 -10 30 80 -90 -10 -90;2000:4 -6 40 70 -10 30 80 -90 -10 -90;2400:-6 -10 -35 105 -45 112 8 0 -8 0;2900:-6 -10 150 40 -45 112 8 0 -8 0;3300:" + S, "tada@0.55");
+            sacre.B.Objet = "sacre";
+            Duo hypnose = Deux("Séance d'hypnose", 84, "Regarde ma main…", "Pff, ça ne marchera pas.", "Réveille-toi !", "Hein ? Quoi ?",
+                "0:" + S + ";300:6 4 84 60 -35 105 8 0 -8 0;600:6 4 92 30 -35 105 8 0 -8 0;900:6 4 84 60 -35 105 8 0 -8 0;1200:6 4 92 30 -35 105 8 0 -8 0;1500:6 4 84 60 -35 105 8 0 -8 0;1900:0 -4 100 20 94 26 8 0 -8 0;2500:0 -4 110 10 104 16 8 0 -8 0;2900:0 0 70 100 66 104 8 0 -8 0;3000:0 0 78 88 74 92 8 0 -8 0;3400:" + S,
+                "0:" + S + ";300:0 -6 35 115 45 105 6 0 -6 0;700:0 6 35 115 45 105 6 0 -6 0;1000:4 10 10 12 -10 12 8 -4 -4 -2 0 0 3;1300:-2 16 10 12 -10 12 4 -2 -8 -4 0 0 -3;1600:4 24 10 12 -10 12 8 -4 -4 -2 0 0 3;2000:10 34 88 -6 84 -6 8 -10 -2 -10;2500:12 36 90 -6 86 -6 10 -12 -2 -12;3000:-16 -16 110 50 -110 -50 16 -10 -16 -10 10;3400:" + S, "note@0.1 note@0.28 pop@0.87");
+            hypnose.A.Objet = "pendule";
+            Duo boxe = Deux("Cours de boxe", 78, "Allez, frappe !", "C'est parti !", "Bien, encore !", "Je suis une machine !",
+                "0:" + S + ";250:0 0 100 40 94 46 12 -12 -14 -10;500:-6 2 104 50 90 40 10 -14 -16 -12 0 0 -2;700:0 0 100 40 94 46 12 -12 -14 -10;900:-6 2 94 40 104 56 10 -14 -16 -12 0 0 -3;1100:0 0 100 40 94 46 12 -12 -14 -10;1300:-6 2 104 50 90 40 10 -14 -16 -12 0 0 -4;1500:0 0 100 40 94 46 12 -12 -14 -10;1800:-16 -6 130 40 124 46 8 -20 -22 -16 0 0 -10;2200:-4 0 100 40 94 46 12 -12 -14 -10 0 0 -6;2600:0 -6 120 20 -35 105 8 0 -8 0;3000:" + S,
+                "0:" + S + ";250:" + G + ";500:16 0 90 0 50 115 22 -20 -20 -6 0 0 6;700:" + G + ";900:14 0 55 110 88 0 22 -20 -20 -6 0 0 6;1100:" + G + ";1300:16 0 90 0 50 115 22 -20 -20 -6 0 0 6;1500:20 6 30 100 55 110 30 -40 -18 -20;1800:-8 -12 168 10 55 110 16 -10 -16 -6 10 0 4;2200:" + G + ";2600:-6 -15 160 -10 -160 10 8 0 -8 0 6;3000:" + S, "coup@0.17 coup@0.3 coup@0.43 coup@0.6");
+            boxe.A.Objet = boxe.B.Objet = "gants";
             // danse à deux : la même danse, face à face (sur le tempo s'il y a de la musique)
             Duos.Add(new Duo { Nom = "Danse à deux", Distance = 85, DitA = "On danse ?", DitB = "Carrément !" });
         }
@@ -2712,7 +3038,7 @@ namespace MascotteStickman
                 "Macarena", "Hélicoptère", "Cadres", "Brasse", "Fièvre du samedi soir", "Tape des cuisses", "Maracas", "Bras qui se balancent",
                 "Manivelle", "Papillon", "Clap haut-bas", "Roulé d'épaules", "Pointe gauche-droite", "Vague à deux bras",
                 "Pluie", "Pêche à la ligne", "Caddie", "Pousse le plafond", "Poing qui pompe", "Bisous", "Batterie", "Mains sur la tête",
-                "Ciseaux", "Balancier", "Chef d'orchestre", "Thriller", "Tire la corde", "Soleil", "Pagaie", "Confettis", "Vitres", "Cloche", "Tambourin", "Bras en croix", "Petit chien", "Lancer franc", "Coucou-caché", "Semeur", "Archer", "Marionnette", "Biceps", "Trompette", "Joystick", "Pizzaiolo", "Pistolets", "Électrique", "Grelots", "Bonhomme de neige", "Crawl", "Au téléphone", "Ange de neige", "Kung-fu", "Vampire", "Jongleur", "Balai", "Garde-à-vous", "Selfie", "Plongeur", "Ballerine", "Contrôleur aérien", "Pianiste" };
+                "Ciseaux", "Balancier", "Chef d'orchestre", "Thriller", "Tire la corde", "Soleil", "Pagaie", "Confettis", "Vitres", "Cloche", "Tambourin", "Bras en croix", "Petit chien", "Lancer franc", "Coucou-caché", "Semeur", "Archer", "Marionnette", "Biceps", "Trompette", "Joystick", "Pizzaiolo", "Pistolets", "Électrique", "Grelots", "Bonhomme de neige", "Crawl", "Au téléphone", "Ange de neige", "Kung-fu", "Vampire", "Jongleur", "Balai", "Garde-à-vous", "Selfie", "Plongeur", "Ballerine", "Contrôleur aérien", "Pianiste", "Épouvantail", "Chenille", "Chevalier" };
             // les quatre temps de la macarena : bras tendus, mains aux épaules, mains sur la tête, mains aux hanches
             var macarena = new[] { new double[] { 90, 0, 86, 0 }, new double[] { 70, 150, 66, 150 }, new double[] { 150, 110, 146, 110 }, new double[] { 30, 100, -30, -100 } };
             // les quatre lettres de YMCA : (épaule1, coude1, épaule2, coude2)
@@ -2830,9 +3156,13 @@ namespace MascotteStickman
                 // contrôleur aérien : les bras tendus changent de signal d'un coup ; pianiste : les doigts courent sur le clavier
                 (f, s, c, p) => { double w = Math.Tanh(5 * s), v = Math.Tanh(5 * c); p[I.Ep1] = 130 + 42 * w; p[I.Co1] = 0; p[I.Ep2] = -130 + 42 * v; p[I.Co2] = 0; },
                 (f, s, c, p) => { double w = Math.Sin(6 * f); p[I.Ep1] = 62 + 8 * s; p[I.Co1] = 40 + 13 * w; p[I.Ep2] = 54 + 8 * s; p[I.Co2] = 46 - 13 * w; p[I.Tete] += 8 * Math.Sin(2 * f); },
+                // épouvantail : les avant-bras pendent et ballottent ; chenille : les mains sur les épaules de devant ; chevalier : il brandit puis abat une épée imaginaire
+                (f, s, c, p) => { p[I.Ep1] = 92 + 6 * s; p[I.Co1] = -74 + 34 * Math.Sin(2 * f); p[I.Ep2] = -92 + 6 * s; p[I.Co2] = 74 + 34 * Math.Sin(2 * f + 0.8); p[I.Tete] += 14 * s; },
+                (f, s, c, p) => { p[I.Ep1] = 84 + 5 * Math.Sin(2 * f); p[I.Co1] = 10; p[I.Ep2] = 78 + 5 * Math.Sin(2 * f); p[I.Co2] = 14; p[I.Tete] += 10 * s; },
+                (f, s, c, p) => { double u = (1 + Math.Tanh(4 * s)) / 2; p[I.Ep1] = 60 + 110 * u; p[I.Co1] = 6 + 20 * u; p[I.Ep2] = 50 + 40 * u; p[I.Co2] = 90; p[I.Torse] += 8 - 14 * u; },
             };
-            var nomsJambes = new[] { "rebond", "pas chassés", "coups de pied", "twist", "course sur place", "sauts", "squats", "talons", "genoux", "charleston", "accroupi", "fentes", "pointes", "ruades", "sautillés", "glissés", "marche", "écarts", "grands battements", "piétinements", "sur un pied", "pas de patineur", "cha-cha", "pas de bourrée", "grands pliés", "ciseaux", "talon-pointe", "kangourou" };
-            var tempos = new[] { 0.7, 0.9, 0.8, 0.8, 0.6, 0.7, 1.1, 0.8, 0.7, 0.8, 0.8, 1.0, 0.7, 0.7, 0.6, 0.9, 0.8, 0.6, 0.9, 0.5, 0.6, 0.8, 1.0, 0.8, 1.2, 0.8, 0.9, 0.7 };
+            var nomsJambes = new[] { "rebond", "pas chassés", "coups de pied", "twist", "course sur place", "sauts", "squats", "talons", "genoux", "charleston", "accroupi", "fentes", "pointes", "ruades", "sautillés", "glissés", "marche", "écarts", "grands battements", "piétinements", "sur un pied", "pas de patineur", "cha-cha", "pas de bourrée", "grands pliés", "ciseaux", "talon-pointe", "kangourou", "pas du crabe", "kick-ball-change" };
+            var tempos = new[] { 0.7, 0.9, 0.8, 0.8, 0.6, 0.7, 1.1, 0.8, 0.7, 0.8, 0.8, 1.0, 0.7, 0.7, 0.6, 0.9, 0.8, 0.6, 0.9, 0.5, 0.6, 0.8, 1.0, 0.8, 1.2, 0.8, 0.9, 0.7, 0.6, 0.9 };
             var jambes = new Action<double, double, double, double[]>[]
             {
                 (f, s, c, p) => { double d = Math.Abs(s); p[I.Ha1] = 8 + 14 * d; p[I.Ge1] = -28 * d; p[I.Ha2] = -8 + 14 * d; p[I.Ge2] = -28 * d; },
@@ -2864,6 +3194,8 @@ namespace MascotteStickman
                 (f, s, c, p) => { p[I.Ha1] = 34 * c; p[I.Ha2] = -34 * c; p[I.Ge1] = p[I.Ge2] = -4; p[I.Air] = 14 * Math.Abs(s); },      // ciseaux : les jambes changent de place à chaque saut
                 (f, s, c, p) => { double w = Math.Sin(2 * f), u = Math.Max(0, w), d = Math.Max(0, -w); bool un = s >= 0; p[un ? I.Ha1 : I.Ha2] = 36 * u - 22 * d; p[un ? I.Ge1 : I.Ge2] = -58 * d; p[un ? I.Ha2 : I.Ha1] = -4; p[un ? I.Ge2 : I.Ge1] = -8 * Math.Abs(w); },      // talon-pointe : devant, derrière, puis l'autre pied
                 (f, s, c, p) => { double u = Math.Max(0, s), d = Math.Max(0, -s); p[I.Air] = 36 * u; p[I.Ha1] = 10 + 40 * d + 30 * u; p[I.Ha2] = 2 + 40 * d + 30 * u; p[I.Ge1] = p[I.Ge2] = -12 - 72 * d - 40 * u; p[I.Torse] = 12; },      // kangourou : de grands bonds à pieds joints
+                (f, s, c, p) => { p[I.X] = 12 * s; p[I.Ha1] = 58 + 16 * c; p[I.Ge1] = -92 - 14 * c; p[I.Ha2] = 2 - 16 * c; p[I.Ge2] = -76 + 14 * c; p[I.Torse] = 12; },      // pas du crabe : accroupi, il glisse d'un côté à l'autre
+                (f, s, c, p) => { double k = Math.Max(0, s), b = Math.Max(0, Math.Sin(2 * f + 2.2)) * Math.Max(0, -s); p[I.Ha1] = 4 + 52 * k - 20 * b; p[I.Ge1] = -6 - 24 * b; p[I.Ha2] = -6 + 22 * b; p[I.Ge2] = -8 - 30 * b; p[I.Air] = 5 * b; p[I.Torse] = -6 * k; },      // kick-ball-change : un coup de pied, puis deux appuis rapides
             };
             for (int i = 0; i < bras.Length; i++)
                 for (int j = 0; j < jambes.Length; j++)
@@ -2878,7 +3210,7 @@ namespace MascotteStickman
                         b(f, s, c, p);
                         return p;
                     });
-                    a.Objet = (i + j) % 5 == 0 ? "note" : null;
+                    a.Objet = nomsBras[i] == "Chevalier" ? "epee" : nomsBras[i] == "Épouvantail" ? "chapeau" : (i + j) % 5 == 0 ? "note" : null;
                     if (i == 1 && j == 1) Danse = a;
                 }
         }
