@@ -29,8 +29,8 @@ using Microsoft.Win32;
 [assembly: System.Reflection.AssemblyProduct("Mascotte Stickman")]
 [assembly: System.Reflection.AssemblyCompany("Minecraft-2048 (open source)")]
 [assembly: System.Reflection.AssemblyCopyright("MIT licence")]
-[assembly: System.Reflection.AssemblyVersion("1.15.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.15.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.16.0.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.16.0.0")]
 
 namespace MascotteStickman
 {
@@ -1944,7 +1944,7 @@ namespace MascotteStickman
                 if (tirage <= 0) break;
             }
             foreach (Anim a in Biblio.Toutes) if (a.Famille == choisie && permise(a)) possibles.Add(a);
-            Anim suivante = possibles[hasard.Next(possibles.Count)];
+            Anim suivante = Piocher(possibles);
             if (suivante.Haut) { dernierFait = suivante.Nom; Jouer(suivante, suivante.Tours); prochaineAction = temps + suivante.Duree * suivante.Tours + R.D("activite") * (0.5 + hasard.NextDouble()); return; }
             JouerDemande(suivante);
             // un geste en marchant, de temps en temps
@@ -1953,6 +1953,13 @@ namespace MascotteStickman
                 List<Anim> gestes = Biblio.Toutes.Where(a => a.Haut && !R.Coupees.Contains(a.Nom)).ToList();
                 if (gestes.Count > 0) { Anim g = gestes[hasard.Next(gestes.Count)]; Jouer(g, g.Tours); }
             }
+        }
+
+        // Les combinaisons (« Disco + twist ») sont de loin les plus nombreuses : six fois sur dix, il pioche parmi les autres.
+        Anim Piocher(List<Anim> liste)
+        {
+            List<Anim> simples = hasard.NextDouble() < 0.6 ? liste.Where(a => a.Nom.IndexOf(" + ", StringComparison.Ordinal) < 0).ToList() : liste;
+            return simples.Count > 0 ? simples[hasard.Next(simples.Count)] : liste[hasard.Next(liste.Count)];
         }
 
         public void Dire(string texte, double secondes)
@@ -1995,7 +2002,7 @@ namespace MascotteStickman
                     // au hasard, mais jamais un tour spécial décoché ni une commande sans bâton
                     List<Anim> libres = Biblio.Toutes.Where(x => !x.Deplace && !R.Coupees.Contains(x.Nom) && !DecorCoupe(x)
                         && (x.Special == null || (x.Special.StartsWith("x:") ? R.O("special." + x.Special.Substring(2)) : !x.Special.StartsWith("cmd:") || ABaton))).ToList();
-                    a = libres.Count > 0 ? libres[hasard.Next(libres.Count)] : Biblio.Salut;
+                    a = libres.Count > 0 ? Piocher(libres) : Biblio.Salut;
                     break;
             }
             if (R.O("bulles") && (int)R.D("clic") == 4) Dire(a.Nom, 2.5);
@@ -2318,24 +2325,26 @@ namespace MascotteStickman
             {
                 List<Anim> liste = Biblio.Toutes.Where(a => a.Famille == famille).ToList();
                 var sous = new MenuItem { Header = famille + "  (" + liste.Count + ")" };
-                var groupes = new Dictionary<string, MenuItem>();      // « Disco + twist », « Disco + sauts »… : rangés sous « Disco + … »
-                foreach (Anim a in liste)
+                AuBesoin(sous, () =>
                 {
-                    Anim celle = a;
-                    var element = new MenuItem { Header = a.Nom };
-                    element.Click += (o, e) => { Dire(celle.Nom, 2.5); JouerDemande(celle); };
-                    int plus = a.Nom.IndexOf(" + ", StringComparison.Ordinal);
-                    if (plus < 0) { sous.Items.Add(element); continue; }
-                    string debut = a.Nom.Substring(0, plus);
-                    MenuItem groupe;
-                    if (!groupes.TryGetValue(debut, out groupe))
+                    var groupes = new Dictionary<string, List<Anim>>();      // « Disco + twist », « Disco + sauts »… : rangés sous « Disco + … »
+                    foreach (Anim a in liste)
                     {
-                        groupe = new MenuItem { Header = debut + " + …" };
-                        groupes[debut] = groupe;
-                        sous.Items.Add(groupe);
+                        int plus = a.Nom.IndexOf(" + ", StringComparison.Ordinal);
+                        if (plus < 0) { sous.Items.Add(Entree(a)); continue; }
+                        string debut = a.Nom.Substring(0, plus);
+                        List<Anim> membres;
+                        if (!groupes.TryGetValue(debut, out membres))
+                        {
+                            groupes[debut] = membres = new List<Anim>();
+                            var groupe = new MenuItem { Header = debut + " + …" };
+                            List<Anim> siens = membres;
+                            AuBesoin(groupe, () => { foreach (Anim m in siens) groupe.Items.Add(Entree(m)); });
+                            sous.Items.Add(groupe);
+                        }
+                        membres.Add(a);
                     }
-                    groupe.Items.Add(element);
-                }
+                });
                 animations.Items.Add(sous);
             }
             menu.Items.Add(animations);
@@ -2459,6 +2468,28 @@ namespace MascotteStickman
         bool langueMenu;                              // la langue dans laquelle le menu a été construit
 
         // Le menu est écrit en français : en anglais, on repasse sur chaque ligne (et ses sous-menus).
+        MenuItem Entree(Anim a)
+        {
+            var element = new MenuItem { Header = a.Nom };
+            element.Click += (o, e) => { Dire(a.Nom, 2.5); JouerDemande(a); };
+            return element;
+        }
+
+        // Un sous-menu rempli seulement la première fois qu'on l'ouvre : cinq mille entrées par stickman, ce serait long à préparer pour rien.
+        static void AuBesoin(MenuItem sous, Action remplir)
+        {
+            bool fait = false;
+            sous.Items.Add(new MenuItem { Header = "…" });      // sans rien dedans, Windows ne montrerait pas la flèche
+            sous.SubmenuOpened += (o, e) =>
+            {
+                if (fait) return;
+                fait = true;
+                sous.Items.Clear();
+                remplir();
+                if (Langue.Anglais) Traduire(sous);
+            };
+        }
+
         static void Traduire(ItemsControl menu)
         {
             foreach (object ligne in menu.Items)
@@ -2767,7 +2798,7 @@ namespace MascotteStickman
             if (danse)
             {
                 List<Anim> danses = Biblio.Toutes.Where(a => a.Famille == "Danses" && !R.Coupees.Contains(a.Nom)).ToList();
-                pourMoi = pourLui = danses.Count > 0 ? danses[hasard.Next(danses.Count)] : Biblio.Danse;
+                pourMoi = pourLui = danses.Count > 0 ? Piocher(danses) : Biblio.Danse;
                 tours = 6;
             }
             Oreille.Trace("duo " + d.Nom + " : commence, écart " + Math.Abs(b.ancre.X - ancre.X).ToString("0") + " pour " + (d.Distance * s).ToString("0"));
@@ -3982,7 +4013,7 @@ namespace MascotteStickman
         Anim UneDanse()
         {
             List<Anim> danses = Biblio.Toutes.Where(a => a.Famille == "Danses" && !a.Deplace && !a.Haut && !R.Coupees.Contains(a.Nom)).ToList();
-            return danses.Count > 0 ? danses[hasard.Next(danses.Count)] : Biblio.Danse;
+            return danses.Count > 0 ? Piocher(danses) : Biblio.Danse;
         }
 
         // Bloc surprise : un bloc doré marqué « ? » tombe au-dessus de sa tête ; il saute et le frappe du poing. Il en sort
@@ -4090,7 +4121,7 @@ namespace MascotteStickman
             List<Anim> choix = Biblio.Toutes.Where(a => a.Special == null && !a.Deplace && !a.SurFenetre && !a.Haut && !R.Coupees.Contains(a.Nom)
                 && (a.Famille == "Acrobaties" || a.Famille == "Danses" || a.Famille == "Combat" || a.Famille == "Sport")).ToList();
             if (choix.Count == 0) { Repos(); return; }
-            Anim voulue = choix[hasard.Next(choix.Count)];
+            Anim voulue = Piocher(choix);
             string ligne = Langue.Anglais ? "stickman.play(\"" + Langue.EnAnglais(voulue.Nom) + "\")" : "stickman.jouer(\"" + voulue.Nom + "\")";
             string fait = Langue.Anglais ? "OK, running…" : "OK, exécution…";
             double l = Math.Min(560 * s, (ligne.Length * 7.6 + 44) * s), h = 58 * s, frappe = 0.3 + ligne.Length / 22.0;
@@ -4618,7 +4649,7 @@ namespace MascotteStickman
             if (etat != Etat.Anime) return false;
             List<Anim> danses = Biblio.Toutes.Where(a => a.Famille == "Danses" && !R.Coupees.Contains(a.Nom)).ToList();
             if (danses.Count == 0) return false;
-            Jouer(danses[hasard.Next(danses.Count)], 1);
+            Jouer(Piocher(danses), 1);
             Accorder();
             toursCourante = Math.Max(3, Math.Round((8 + 4 * hasard.Next(4)) * periodeMusique / dureeForcee));      // de 8 à 20 temps
             if (hasard.Next(3) == 0) Dire("♪ ♫", 2);
@@ -4919,22 +4950,32 @@ namespace MascotteStickman
             bonhomme.Dire(a.Nom, 2.5);
         }
 
+        List<CheckBox> cases;
+
         void Remplir()
         {
             liste.Items.Clear();
             string filtre = recherche.Text.Trim();
-            foreach (Anim a in Biblio.Toutes)
+            if (cases == null)      // une case par animation, créée une seule fois : chercher ne fait que les trier
             {
-                string affiche = Langue.T(a.Famille) + "  —  " + Langue.T(a.Nom);
-                if (filtre != "" && affiche.IndexOf(filtre, StringComparison.CurrentCultureIgnoreCase) < 0) continue;
-                Anim celle = a;
-                var coche = new CheckBox { Content = affiche, IsChecked = !R.Coupees.Contains(a.Nom), Tag = a, Margin = new Thickness(2) };
-                coche.Click += (o, e) =>
+                cases = new List<CheckBox>();
+                foreach (Anim a in Biblio.Toutes)
                 {
-                    if (coche.IsChecked == true) R.Coupees.Remove(celle.Nom); else R.Coupees.Add(celle.Nom);
-                    R.Sale = true;
-                    Compter();
-                };
+                    Anim celle = a;
+                    var coche = new CheckBox { Content = Langue.T(a.Famille) + "  —  " + Langue.T(a.Nom), Tag = a, Margin = new Thickness(2) };
+                    coche.Click += (o, e) =>
+                    {
+                        if (coche.IsChecked == true) R.Coupees.Remove(celle.Nom); else R.Coupees.Add(celle.Nom);
+                        R.Sale = true;
+                        Compter();
+                    };
+                    cases.Add(coche);
+                }
+            }
+            foreach (CheckBox coche in cases)
+            {
+                if (filtre != "" && ((string)coche.Content).IndexOf(filtre, StringComparison.CurrentCultureIgnoreCase) < 0) continue;
+                coche.IsChecked = !R.Coupees.Contains(((Anim)coche.Tag).Nom);
                 liste.Items.Add(coche);
             }
             Compter();

@@ -65,6 +65,8 @@ public final class Moteur {
         public Anim[] repos, toutes;
         public Anim reception, releve, marche, course;
         public final List<List<Anim>> parFamille = new ArrayList<List<Anim>>();
+        public final List<List<Anim>> simples = new ArrayList<List<Anim>>();      // les mêmes, sans les combinaisons (« Disco + twist »)
+        public final List<Anim> surPlaceSimples = new ArrayList<Anim>();
         public final List<Anim> surPlace = new ArrayList<Anim>();     // tout sauf les déplacements : ce qu'il joue quand on le touche
 
         public static Biblio lire(InputStream flux) throws IOException {
@@ -75,7 +77,7 @@ public final class Moteur {
             ByteBuffer b = ByteBuffer.wrap(tout.toByteArray()).order(ByteOrder.LITTLE_ENDIAN);
             if (b.remaining() < 8 || b.get() != 'S' || b.get() != 'T' || b.get() != 'K' || b.get() != '1') throw new IOException("animations.bin : format inconnu");
             Biblio r = new Biblio();
-            for (int i = 0; i < FAMILLES.length; i++) r.parFamille.add(new ArrayList<Anim>());
+            for (int i = 0; i < FAMILLES.length; i++) { r.parFamille.add(new ArrayList<Anim>()); r.simples.add(new ArrayList<Anim>()); }
             r.repos = new Anim[b.getInt()];
             for (int i = 0; i < r.repos.length; i++) r.repos[i] = anim(b);
             r.reception = anim(b);
@@ -91,7 +93,9 @@ public final class Moteur {
                 for (int f = 0; f < FAMILLES.length; f++)
                     if (FAMILLES[f].equals(a.famille)) {
                         r.parFamille.get(f).add(a);
+                        if (!a.nom.contains(" + ")) r.simples.get(f).add(a);
                         if (!a.deplace) r.surPlace.add(a);
+                        if (!a.deplace && !a.nom.contains(" + ")) r.surPlaceSimples.add(a);
                     }
             }
             if (r.repos.length == 0 || r.toutes.length == 0) throw new IOException("animations.bin : vide");
@@ -180,6 +184,8 @@ public final class Moteur {
                 List<Anim> liste = biblio.parFamille.get(f);
                 if (liste.isEmpty()) continue;
                 tirage -= POIDS[f];
+                // les combinaisons sont les plus nombreuses : six fois sur dix, il pioche parmi les autres
+                if (tirage < 0 && !biblio.simples.get(f).isEmpty() && hasard.nextFloat() < 0.6f) liste = biblio.simples.get(f);
                 if (tirage < 0) { demander(liste.get(hasard.nextInt(liste.size()))); return; }
             }
         }
@@ -288,7 +294,8 @@ public final class Moteur {
             Bonhomme b = bande.get(i);
             if (!b.touche(px, py)) continue;
             if (biblio.surPlace.isEmpty()) return;
-            Anim a = biblio.surPlace.get(hasard.nextInt(biblio.surPlace.size()));
+            List<Anim> choix = !biblio.surPlaceSimples.isEmpty() && hasard.nextFloat() < 0.6f ? biblio.surPlaceSimples : biblio.surPlace;
+            Anim a = choix.get(hasard.nextInt(choix.size()));
             b.demander(a);
             b.dire(francais || a.anglais.length() == 0 ? a.nom : a.anglais, 2.2f);
             return;

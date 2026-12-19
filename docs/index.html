@@ -71,6 +71,8 @@ const rad = d => d * Math.PI / 180;
 const bas = d => [Math.sin(rad(d)), Math.cos(rad(d))], haut = d => [Math.sin(rad(d)), -Math.cos(rad(d))];
 const borne = (v, a, b) => Math.max(a, Math.min(b, v));
 const hasard = n => Math.floor(Math.random() * n);
+// Les combinaisons (« Disco + twist ») sont de loin les plus nombreuses : six fois sur dix, on pioche parmi les autres.
+const piocher = liste => { const simples = Math.random() < 0.6 ? liste.filter(a => !a.n.includes(' + ')) : liste; return simples.length ? simples[hasard(simples.length)] : liste[hasard(liste.length)]; };
 
 // ---------------------------------------------------------------- squelette
 // Positions des articulations, personnage tourné vers la droite, y vers le bas. Posé : le point le plus bas
@@ -242,8 +244,7 @@ class Bonhomme {
     for (const f in parFamille) total += POIDS[f] || 0;
     let tirage = Math.random() * total, famille = null;
     for (const f in parFamille) { if (!(POIDS[f] > 0)) continue; famille = f; tirage -= POIDS[f]; if (tirage <= 0) break; }
-    const a = parFamille[famille][hasard(parFamille[famille].length)];
-    this.demander(a);
+    this.demander(piocher(parFamille[famille]));
   }
 
   demander(a) {
@@ -489,7 +490,7 @@ function fin(e) {
   if (d.qui) {                                           // touché sans le déplacer : une animation au hasard
     if (d.qui.etat !== 'anim') return;
     const noms = Object.keys(parFamille).filter(f => f !== 'Déplacements'), liste = parFamille[noms[hasard(noms.length)]];
-    const a = liste[hasard(liste.length)];
+    const a = piocher(liste);
     d.qui.demander(a); d.qui.dire(FR ? a.n : a.e || a.n, 2.2);
     return;
   }
