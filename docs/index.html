@@ -301,6 +301,10 @@ class Bonhomme {
     let ecart = (p[ROT] - this.depuis[ROT]) % 360;       // la rotation prend le plus court chemin
     if (ecart > 180) ecart -= 360; else if (ecart < -180) ecart += 360;
     q[ROT] = this.depuis[ROT] + ecart * k;
+    for (const i of [EP1, EP2]) {                        // un bras qui vient de faire des moulinets ne rembobine pas ses tours
+      const tour = p[i] - this.depuis[i];
+      q[i] = this.depuis[i] + (tour - 360 * Math.trunc(tour / 300)) * k;
+    }
     return q;
   }
 

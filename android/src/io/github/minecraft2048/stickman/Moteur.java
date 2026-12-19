@@ -226,6 +226,10 @@ public final class Moteur {
             float ecart = (calcul[ROT] - depuis[ROT]) % 360;       // la rotation prend le plus court chemin
             if (ecart > 180) ecart -= 360; else if (ecart < -180) ecart += 360;
             pose[ROT] = depuis[ROT] + ecart * k;
+            for (int i = EP1; i <= EP2; i += EP2 - EP1) {          // un bras qui vient de faire des moulinets ne rembobine pas ses tours
+                float tour = calcul[i] - depuis[i];
+                pose[i] = depuis[i] + (tour - 360 * (int) (tour / 300)) * k;
+            }
         }
 
         // Le doigt est-il sur lui ?

@@ -29,8 +29,8 @@ using Microsoft.Win32;
 [assembly: System.Reflection.AssemblyProduct("Mascotte Stickman")]
 [assembly: System.Reflection.AssemblyCompany("Minecraft-2048 (open source)")]
 [assembly: System.Reflection.AssemblyCopyright("MIT licence")]
-[assembly: System.Reflection.AssemblyVersion("1.14.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.14.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.15.0.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.15.0.0")]
 
 namespace MascotteStickman
 {
@@ -1805,6 +1805,11 @@ namespace MascotteStickman
             double[] q = Biblio.Mix(fonduDepuis, p, k);
             double ecart = Math.IEEERemainder(p[I.Rot] - fonduDepuis[I.Rot], 360);     // la rotation prend le plus court chemin
             q[I.Rot] = fonduDepuis[I.Rot] + ecart * k;
+            foreach (int i in new[] { I.Ep1, I.Ep2 })                                   // un bras qui vient de faire des moulinets ne rembobine pas ses tours
+            {
+                double tour = p[i] - fonduDepuis[i];
+                q[i] = fonduDepuis[i] + (tour - 360 * Math.Truncate(tour / 300)) * k;
+            }
             return q;
         }
 
