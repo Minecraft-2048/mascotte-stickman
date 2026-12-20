@@ -1,0 +1,92 @@
+# A chaque version, GitHub compile l'exe à partir du code et publie la release tout seul.
+# Le numéro est obligatoire : c'est l'étiquette poussée (v1.18.0) qui déclenche la publication, et rien n'est publié
+# si ce numéro n'est pas aussi celui de src/Stickman.cs, de l'apk et d'une rubrique de CHANGELOG.md.
+# Un envoi sans étiquette fait les mêmes vérifications, sans rien publier.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+    branches: [main]
+    paths: ['src/**', 'assets/**', 'android/**', 'construire.ps1', 'CHANGELOG.md', '.github/workflows/release.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Keep the line endings of the repository
+        run: git config --global core.autocrlf false
+
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Same version number everywhere
+        id: numero
+        shell: pwsh
+        run: |
+          $code = [IO.File]::ReadAllText("$PWD/src/Stickman.cs")
+          $numeros = @([regex]::Matches($code, 'Assembly(?:File)?Version\("(\d+\.\d+\.\d+)\.0"\)') | ForEach-Object { $_.Groups[1].Value } | Select-Object -Unique)
+          if ($numeros.Count -ne 1) { throw "src/Stickman.cs must give one version number, it gives: $numeros" }
+          $version = $numeros[0]
+
+          $aapt = (Get-ChildItem "$env:ANDROID_HOME/build-tools/*/aapt2.exe" | Select-Object -Last 1).FullName
+          $apk = [regex]::Match((& $aapt dump badging android/MascotteStickman.apk | Out-String), "versionName='([^']+)'").Groups[1].Value
+          if ($apk -ne $version) { throw "The apk is version $apk, the code is version ${version}: build the apk again." }
+
+          $notes = [regex]::Match([IO.File]::ReadAllText("$PWD/CHANGELOG.md"), "(?ms)^## $([regex]::Escape($version)) [^\n]*\n(.*?)(?=^## |\z)").Groups[1].Value.Trim()
+          if (-not $notes) { throw "CHANGELOG.md says nothing about version $version." }
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$version") { throw "The tag is $env:GITHUB_REF_NAME, the code is version $version." }
+
+          [IO.File]::WriteAllText("$env:RUNNER_TEMP/notes.md", $notes)
+          "version=$version" >> $env:GITHUB_OUTPUT
+          Write-Host "Version $version"
+
+      - name: Build the exe from the source
+        shell: powershell
+        run: .\construire.ps1
+
+      - name: Check that the exe starts
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.numero.outputs.version }}
+        run: |
+          $p = Start-Process ./MascotteStickman.exe -ArgumentList '--noms', 'noms.txt' -PassThru
+          $null = $p.Handle
+          if (-not $p.WaitForExit(90000)) { $p.Kill(); throw 'The exe did not answer within 90 seconds.' }
+          $animations = @(Get-Content noms.txt | Where-Object { $_ -like 'A|*' }).Count
+          if ($p.ExitCode -ne 0 -or $animations -lt 1000) { throw "Exit code $($p.ExitCode), $animations animations." }
+          $numero = (Get-Item MascotteStickman.exe).VersionInfo.FileVersion
+          if ($numero -ne "$env:VERSION.0") { throw "The exe is version $numero instead of $env:VERSION." }
+          Write-Host "Version $numero, $animations animations"
+
+      - name: Publish the release
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.numero.outputs.version }}
+        run: |
+          $exe = (Get-FileHash MascotteStickman.exe -Algorithm SHA256).Hash
+          $apk = (Get-FileHash android/MascotteStickman.apk -Algorithm SHA256).Hash
+          $fin = @"
+
+
+          Phone version in the browser: https://minecraft-2048.github.io/mascotte-stickman/
+
+          Windows 10/11 and Android 7+, nothing else to install. ``MascotteStickman.exe`` was built by GitHub from the source code of this version. Neither file is signed by a known publisher, so Windows may show "Windows protected your PC" (*More info*, then *Run anyway*).
+
+          - SHA-256 of ``MascotteStickman.exe``: ``$exe``
+          - SHA-256 of ``MascotteStickman.apk``: ``$apk``
+
+          Unofficial fan project.
+          "@
+          [IO.File]::AppendAllText("$env:RUNNER_TEMP/notes.md", $fin)
+          gh release create "v$env:VERSION" MascotteStickman.exe android/MascotteStickman.apk --verify-tag --title "Mascotte Stickman $env:VERSION" --notes-file "$env:RUNNER_TEMP/notes.md"
+          if ($LASTEXITCODE -ne 0) { exit 1 }

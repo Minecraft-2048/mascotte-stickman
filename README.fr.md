@@ -14,7 +14,7 @@ Un bonhomme-bâton qui vit sur le bureau de Windows : il se promène, saute sur 
 
 Télécharger `MascotteStickman.exe` dans les [Releases](../../releases) et le lancer. Windows 10 ou 11, rien d'autre à installer.
 
-L'exe n'est pas signé (un certificat de signature est payant) : Windows peut afficher « Windows a protégé votre ordinateur ». Cliquer sur *Informations complémentaires* puis *Exécuter quand même*. Pour qui préfère ne pas faire confiance à un téléchargement : chaque release donne l'empreinte SHA-256 de son exe, tout le code est dans ce dépôt, et `construire.ps1` fabrique le même programme sur votre PC avec le compilateur livré avec Windows.
+L'exe n'est pas signé (un certificat de signature est payant) : Windows peut afficher « Windows a protégé votre ordinateur ». Cliquer sur *Informations complémentaires* puis *Exécuter quand même*. Pour qui préfère ne pas faire confiance à un téléchargement : chaque release donne l'empreinte SHA-256 de son exe, c'est GitHub qui fabrique cet exe à partir du code de ce dépôt ([comment](.github/workflows/release.yml)), et `construire.ps1` fabrique le même programme sur votre PC avec le compilateur livré avec Windows.
 
 ## Ce qu'il fait
 
@@ -108,6 +108,8 @@ powershell -ExecutionPolicy Bypass -File android\construire.ps1
 ```
 
 Il prend les animations de la version Windows (`MascotteStickman.exe --android android\assets\animations.bin`), compile `android/src` et signe `android\MascotteStickman.apk` avec une clé qu'il crée au premier lancement dans `%LOCALAPPDATA%\MascotteStickman\android` (à garder : Android ne met à jour qu'une appli signée avec la même clé). `android/essai/Essai.java` fait tourner le même moteur sur PC et écrit une planche d'images, pour le contrôler sans téléphone.
+
+Pour publier une version : lui donner un numéro dans `src/Stickman.cs`, ajouter une rubrique avec ce numéro dans [CHANGELOG.md](CHANGELOG.md), fabriquer l'exe puis l'apk, faire un commit, et pousser une étiquette avec le même numéro (`git tag v1.19.0`, puis `git push origin main v1.19.0`). GitHub compile l'exe, vérifie que le numéro est le même partout et publie la release ; si un numéro ne correspond pas, rien n'est publié.
 
 - `src/Stickman.cs` : le moteur (squelette, dessin, physique du lancer, fenêtres, amis, scènes, sons, paramètres).
 - `src/StickmanAnimations.cs` : la bibliothèque d'animations. Une pose s'écrit en treize nombres (torse, tête, épaules, coudes, hanches, genoux, hauteur, rotation, décalage) ; les marches et les danses sont fabriquées par des générateurs.

@@ -16,7 +16,7 @@ A stick figure that lives on your Windows desktop. He walks around, jumps onto t
 
 Download `MascotteStickman.exe` from the [Releases](../../releases) and run it. Windows 10 or 11, nothing else to install.
 
-The exe is not signed (a code-signing certificate costs money), so Windows may show "Windows protected your PC". Click *More info*, then *Run anyway*. If you would rather not trust a download: each release lists the SHA-256 of its exe, the whole source is in this repository, and `construire.ps1` builds the same program on your own PC with the compiler that ships with Windows.
+The exe is not signed (a code-signing certificate costs money), so Windows may show "Windows protected your PC". Click *More info*, then *Run anyway*. If you would rather not trust a download: each release lists the SHA-256 of its exe, GitHub itself builds that exe from the source in this repository ([how](.github/workflows/release.yml)), and `construire.ps1` builds the same program on your own PC with the compiler that ships with Windows.
 
 The app is in English unless Windows is in French; you can force either language in *Settings → System*.
 
@@ -110,6 +110,8 @@ powershell -ExecutionPolicy Bypass -File android\construire.ps1
 ```
 
 It takes the animations from the Windows version (`MascotteStickman.exe --android android\assets\animations.bin`), compiles `android/src` and signs `android\MascotteStickman.apk` with a key it creates on first run in `%LOCALAPPDATA%\MascotteStickman\android` (keep it: Android only updates an app signed with the same key). `android/essai/Essai.java` runs the same engine on a PC and writes a contact sheet, to check it without a phone.
+
+To publish a version: give it a number in `src/Stickman.cs`, add a section with that number to [CHANGELOG.md](CHANGELOG.md), build the exe and then the apk, commit, and push a tag with the same number (`git tag v1.19.0`, then `git push origin main v1.19.0`). GitHub builds the exe, checks that the number is the same everywhere and publishes the release; if one number does not match, nothing is published.
 - `src/Stickman.cs`: the engine (skeleton, drawing, throw physics, windows, friends, scenes, sounds, settings).
 - `src/StickmanAnimations.cs`: the animation library. A pose is thirteen numbers (torso, head, shoulders, elbows, hips, knees, height, rotation, offset); walks and dances come from generators.
 - `src/StickmanAccessoires.cs`: the props that make a little story readable (hats, cat, tap, drone, house of cards…).
