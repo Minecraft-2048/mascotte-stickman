@@ -2,6 +2,19 @@
 
 Every version has one number, the same everywhere: here, on its [release](https://github.com/Minecraft-2048/mascotte-stickman/releases), in the properties of `MascotteStickman.exe` and in the Android app. New animations or features raise the middle number (1.18.0 → 1.19.0); a fix on its own raises the last one (1.18.0 → 1.18.1).
 
+## 1.20.0 (2026-12-21)
+
+**10,156 animations** (7,200 in 1.19.0), 1,928 of them one of a kind, and **88 two-player ones** (80 before).
+
+- **New in 1.20**: he plays the ukulele, castanets, bongos, pan flute, kazoo, clarinet and tuba; eats corn on the cob, cotton candy, noodles with chopsticks and a candy apple; sips tea with his pinky raised; folds a paper bird, solves a puzzle cube, threads a needle, winds a pocket watch, plays cup-and-ball, waves the checkered flag. More than 420 props now, all drawn by the program.
+- **At the fair and at home**: bumper car, carousel horse, knocking down the can pyramid, hooking a duck, ring toss, a sky lantern, a giant teddy bear; wallpaper that sticks to him, a sink to unblock, a sunflower taller than him, a potter's wheel.
+- **Sport**: high jump over the bar, a hole in one followed by a victory dance, a bowling ball stuck to his fingers, speed skating.
+- **Everyday gags**: pulling a door marked "Push", a bar of soap, a sneeze that sends him back three steps, the bus that leaves without him, an air mattress, an overstuffed suitcase, a bag of chips that bursts, a stubbed toe, toast that lands jam side down, a fizzy drink that sprays him.
+- **With friends**: pillow fight, badminton, a missed high five, a handshake that lasts far too long, the last slice of pizza, frisbee, a tickle fight, red light, green light.
+- **Combinations**: 28 gaits × 46 ways to carry his arms or dress up (new: astronaut, penguin, robot, superhero, sumo and sleepwalker; a bucket, a torch, a sword, an apple), 102 × 41 dance moves (new: gorilla, whisk, hula hands, rainbow, shimmy, grand finale…; moonwalk, jig, tango, salsa, tap, rubber leg, sirtaki), gestures in nine postures (new: kneeling, cross-legged, on one leg, on a chair, in the bath), more jumps and combos.
+
+**Android live wallpaper**: 9,455 animations. Install the new `MascotteStickman.apk` over the previous one.
+
 ## 1.19.0 (2026-12-21)
 
 **7,200 animations** (6,500 in 1.18.0), 1,850 of them one of a kind, and **80 two-player ones** (63 before).
