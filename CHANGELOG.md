@@ -2,6 +2,19 @@
 
 Every version has one number, the same everywhere: here, on its [release](https://github.com/Minecraft-2048/mascotte-stickman/releases), in the properties of `MascotteStickman.exe` and in the Android app. New animations or features raise the middle number (1.18.0 → 1.19.0); a fix on its own raises the last one (1.18.0 → 1.18.1).
 
+## 1.19.0 (2026-12-21)
+
+**7,200 animations** (6,500 in 1.18.0), 1,850 of them one of a kind, and **80 two-player ones** (63 before).
+
+- **New in 1.19**: hot-air balloon, hang glider, pogo stick, go-kart, little steam train, Cyr wheel, rope bridge, rides on a dinosaur and on a turtle, a rain cloud that follows him, a giant keyboard, lily pads, vines. He also has jobs: judge, teacher, blacksmith, weather presenter, archaeologist. More than 350 props now, all drawn by the program.
+- **Tales and video games**: the sword in the stone, a treasure chest, a cauldron that boils over, a baby dragon that sneezes, a flying saucer, a coin block, levelling up, a loading bar pushed by hand to 100%, the final boss.
+- **Circus, combat and dance**: trapeze, high bar, a stack of chairs, sword and shield, scythe, catapult, gong, wooden dummy, cane and top hat, rumba, foxtrot, jive, mambo, madison…
+- **Everyday gags**: a toy brick underfoot, a deck chair that folds up on him, a cactus, a pigeon on his head, a piñata, a printer that refuses and then prints everything at once, a race against a snail (he loses).
+- **With friends**: seesaw, sawing a log, hot potato with a bomb, juggling for two, tin-can telephone, moving a sofa, the dentist, a wizard duel, a cream pie fight, a photo shoot, a court case, the guard who never moves…
+- **Combinations**: 22 gaits × 42 ways to carry his arms or dress up (new: zombie shuffle, cartoon run, cowboy walk; nose in his phone, a balloon on a string, an umbrella), 92 × 34 dance moves (new: steering wheel, hand heart, rowing, jazz hands; split jumps, hip circles).
+
+**Android live wallpaper**: 6,861 animations. Install the new `MascotteStickman.apk` over the previous one.
+
 ## 1.18.0 (2026-12-20)
 
 **6,500 animations** (2,565 in 1.13.1), more than 1,650 of them one of a kind, and **63 two-player ones** (32 before). This release also contains 1.14 to 1.17, which were never posted here.
