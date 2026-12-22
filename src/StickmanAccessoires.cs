@@ -34,6 +34,19 @@ namespace MascotteStickman
             { "busdepart", "exclam" }, { "valisepleine", "exclam" }, { "chips", "exclam" }, { "commode", "exclam" }, { "tartine", "exclam" }, { "brique", "exclam" }, { "soda", "exclam" },
             { "badmintonduo", "exclam" }, { "frisbeeduo", "exclam" }, { "frisbeemain", "exclam" }, { "plumeoie", "livre" }, { "ventouse", "baton" }, { "trouenun", "baton" }, { "matelas", "zzz" },
             { "oreillerplumes", "zzz" }, { "oreiller", "zzz" },
+            { "mousquetaire", "epee" }, { "viking", "epee" }, { "gladiateur", "epee" }, { "samourai", "epee" }, { "golfrate", "baton" }, { "poteau", "baton" }, { "troncecossais", "baton" },
+            { "perchecassee", "baton" }, { "plumeau", "baton" }, { "filetpapillon", "baton" }, { "bambou", "baton" }, { "paddle", "baton" }, { "echarpefoot", "note" }, { "marionnettefils", "note" },
+            { "joues", "coeur" }, { "fleurtige", "coeur" }, { "rosebouche", "coeur" }, { "telepathie", "question" }, { "grandbuisson", "question" }, { "pieceduo", "question" },
+            { "echiquierduo", "question" }, { "dortdebout", "zzz" }, { "telecommande", "telephone" }, { "machineecrire", "livre" }, { "pleurs", "exclam" }, { "lutrin", "exclam" },
+            { "lasers", "exclam" }, { "chistera", "exclam" }, { "ovale", "exclam" }, { "ovaletouchdown", "exclam" }, { "piscine", "exclam" }, { "waterpolo", "exclam" }, { "medaille", "exclam" },
+            { "elastiquechaises", "exclam" }, { "oignons", "exclam" }, { "placard", "exclam" }, { "draphousse", "exclam" }, { "nappe", "exclam" }, { "bonhommeneige", "exclam" },
+            { "neigesol", "exclam" }, { "verglas", "exclam" }, { "cocotier", "exclam" }, { "tasfeuilles", "exclam" }, { "ruban", "exclam" }, { "deminage", "exclam" }, { "hotdog", "exclam" },
+            { "sandwich", "exclam" }, { "gourde", "exclam" }, { "fontaineeau", "exclam" }, { "silex", "exclam" }, { "metre", "exclam" }, { "guirlande", "exclam" }, { "portevitree", "exclam" },
+            { "coupdesoleil", "exclam" }, { "citron", "exclam" }, { "cornet", "exclam" }, { "thermometre", "exclam" }, { "panierchampi", "exclam" }, { "ombreportee", "exclam" },
+            { "semaphore", "exclam" }, { "nezclown", "exclam" }, { "langue", "exclam" }, { "vagues", "exclam" }, { "noisette", "exclam" }, { "branche", "exclam" }, { "troncarbre", "exclam" },
+            { "troncpic", "exclam" }, { "jetbaleine", "exclam" }, { "ballonnez", "exclam" }, { "troncronge", "exclam" }, { "piquants", "exclam" }, { "miette", "exclam" }, { "skeleton", "exclam" },
+            { "chaussuresclown", "exclam" }, { "raquettesneige", "exclam" }, { "sacados", "exclam" }, { "sumoarene", "exclam" }, { "sumo", "exclam" }, { "volleyduo", "exclam" },
+            { "criondes", "exclam" }, { "marionnettiste", "exclam" },
         };
 
         public static string Proche(string objet)
@@ -3470,6 +3483,731 @@ namespace MascotteStickman
                         else { P(0xFFCA28, c.X, c.Y - 5, c.X + l, c.Y - 4, c.X + l, c.Y + 4, c.X, c.Y + 5); T(0xD84315, 3, c.X, c.Y - 5, c.X, c.Y + 5); }
                         D(0xC62828, 1, c.X + 4, c.Y - 1.5, 1.6, 1.6); D(0xC62828, 1, c.X + 7, c.Y + 1.5, 1.4, 1.4);
                         if (phase < 0.61 && 45 - c.X - l > 0.5) for (int i = -1; i <= 1; i++) T(0xFFE082, 1, c.X + l, c.Y + 1.5 * i, 45, c.Y + 1.5 * i + Math.Sin(f * 6 + i));
+                        break;
+                    }
+                default: return Suite4(dc, objet, o, e, s, phase, couleur, epaisseur);
+            }
+            return true;
+        }
+
+        // vingt-septième fournée
+        static bool Suite4(DrawingContext dc, string objet, Dessin.Os o, Func<Point, Point> e, double s, double phase, Color couleur, double epaisseur)
+        {
+            double f = 2 * Math.PI * phase;
+            Pen bord = Dessin.Plume(Color.FromArgb(150, 20, 20, 30), Math.Max(1, epaisseur * 0.18));
+            Vector av = o.M1 - o.C1, av2 = o.M2 - o.C2, haut = o.Tete - o.Cou, dos = o.Cou - o.Hanche;
+            if (av.Length > 0.01) av.Normalize();
+            if (av2.Length > 0.01) av2.Normalize();
+            if (haut.Length > 0.01) haut.Normalize();
+            if (dos.Length > 0.01) dos.Normalize();
+            Vector n = new Vector(-av.Y, av.X), avant = new Vector(-haut.Y, haut.X);
+            Point m = Milieu(o.M1, o.M2), tete = o.Tete;
+            double r = o.Rayon;
+            double sens = e(new Point(1, 0)).X < e(new Point(0, 0)).X ? -1 : 1;      // tourné vers la gauche : ce qui se lit ne doit pas être à l'envers
+            Func<double, double, Point> q = (a, h) => e(tete + avant * (a * r) + haut * (h * r));
+            Action<string> aussi = autre => Dessin.Objet(dc, autre, o, e, s, phase, couleur, epaisseur);
+            Action<int, double, double, double, double, double> T = (c, g, x1, y1, x2, y2) => dc.DrawLine(Dessin.Plume(Teinte(c), Math.Max(1.1, g * s)), e(new Point(x1, y1)), e(new Point(x2, y2)));
+            Action<int, double, Point, Point> V = (c, g, a, b) => dc.DrawLine(Dessin.Plume(Teinte(c), Math.Max(1.1, g * s)), e(a), e(b));
+            Action<int, double, double, double, double, double> D = (c, op, x, y, rx, ry) => dc.DrawEllipse(Pinceau(c, op), null, e(new Point(x, y)), Math.Abs(rx) * s, Math.Abs(ry) * s);
+            Action<int, double, double, double, double> R = (c, x, y, w, h) => dc.DrawRectangle(Pinceau(c), bord, new Rect(e(new Point(x, y)), e(new Point(x + w, y + h))));
+            Polygone P = (c, xy) => { var pts = new Point[xy.Length / 2]; for (int i = 0; i < pts.Length; i++) pts[i] = e(new Point(xy[2 * i], xy[2 * i + 1])); Forme(dc, Teinte(c), bord, pts); };
+            Action<int, double, double, double> Dome = (c, x, rx, ry) =>
+            {
+                var pts = new Point[17];
+                for (int i = 0; i < 17; i++) pts[i] = e(new Point(x - rx * Math.Cos(Math.PI * i / 16), -ry * Math.Sin(Math.PI * i / 16)));
+                Forme(dc, Teinte(c), bord, pts);
+            };
+            Func<double, double> K = u => { u = Math.Max(0, Math.Min(1, u)); return u * u * (3 - 2 * u); };
+            int[] gaies = { 0xE53935, 0xFFB300, 0x43A047, 0x1E88E5, 0x8E24AA };
+            Action<int, double, double, double, double> Anneau = (c, g, x, y, rr) => dc.DrawEllipse(null, Dessin.Plume(Teinte(c), Math.Max(1.1, g * s)), e(new Point(x, y)), rr * s, rr * s);
+            Func<string, double, int, FormattedText> Ecrit = (texte, taille, c) => new FormattedText(texte, System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight, new Typeface(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.Bold, FontStretches.Normal), taille, Pinceau(c));
+            Point bouche = tete + avant * (0.6 * r) - haut * (0.4 * r);      // la bouche, à peu près
+            Func<Point, double, double, Point> Pt = (p, dx, dy) => new Point(p.X + dx, p.Y + dy);
+            Action<int, Point, Vector, double, double> Ovale = (c, p, u, a, b) =>
+            {
+                if (u.Length < 0.01) u = new Vector(1, 0); else u.Normalize();
+                Vector w = new Vector(-u.Y, u.X); var pts = new Point[16];
+                for (int i = 0; i < 16; i++) { double t = 2 * Math.PI * i / 16; pts[i] = e(p + u * (a * Math.Cos(t)) + w * (b * Math.Sin(t))); }
+                Forme(dc, Teinte(c), bord, pts);
+            };
+            Func<Point, Point, double, Point> Vers = (a, b, k) => new Point(a.X + (b.X - a.X) * k, a.Y + (b.Y - a.Y) * k);
+            Func<Point, Point, double, double, Point> Cloche = (a, b, h, k) => new Point(a.X + (b.X - a.X) * k, a.Y + (b.Y - a.Y) * k - 4 * h * k * (1 - k));
+            Action<double, double> Chaise = (x, d) =>
+            {
+                T(0x8D6E63, 5, x, -30, x + 32 * d, -30); T(0x8D6E63, 4, x, -30, x - 4 * d, -68);
+                T(0x8D6E63, 4, x + 3 * d, -30, x + 1 * d, 0); T(0x8D6E63, 4, x + 29 * d, -30, x + 31 * d, 0);
+            };
+            Action<Point, double, int, double> Etoile = (c, rr, coul, g) => { for (int i = 0; i < 4; i++) { double a = i * Math.PI / 4; T(coul, g, c.X - rr * Math.Cos(a), c.Y - rr * Math.Sin(a), c.X + rr * Math.Cos(a), c.Y + rr * Math.Sin(a)); } };
+            switch (objet)
+            {
+                // ------------------------------------------------ vingt-septième fournée : combat, acrobaties
+                case "mousquetaire":
+                    {
+                        Point b = o.M1 + av * 40; V(0xCFD8DC, 2.2, o.M1 - av * 3, b); V(0xFFC107, 3, o.M1 + n * 5, o.M1 - n * 5);
+                        Point c = phase > 0.13 && phase < 0.53 ? Pt(o.M2, 2, -6) : tete + haut * (r * 0.95);
+                        T(0x3E2723, 3.6, c.X - 15, c.Y, c.X + 15, c.Y); D(0x4E342E, 1, c.X, c.Y - 5, 9, 6);
+                        P(0xFFFFFF, c.X - 2, c.Y - 9, c.X - 24, c.Y - 22 + 3 * Math.Sin(3 * f), c.X - 12, c.Y - 6);
+                        break;
+                    }
+                case "viking":
+                    {
+                        Point b = o.M1 + av * 32; V(0x6D4C41, 3.4, o.M1 - av * 8, b + av * 4);
+                        Forme(dc, Teinte(0xB0BEC5), bord, e(b - av * 7), e(b - av * 9 + n * 13), e(b + av * 4 + n * 15), e(b + av * 4));
+                        var pts = new Point[9];
+                        for (int i = 0; i < 9; i++) { double a = Math.PI * i / 8; pts[i] = e(tete + avant * (-Math.Cos(a) * r * 1.12) + haut * (Math.Sin(a) * r * 1.05 + r * 0.1)); }
+                        Forme(dc, Teinte(0x90A4AE), bord, pts);
+                        foreach (double c in new[] { -1.0, 1.0 })
+                            Forme(dc, Teinte(0xFFF8E1), bord, e(tete + avant * (c * r * 0.55) + haut * (r * 0.3)), e(tete + avant * (c * r * 1.15) + haut * (r * 0.2)), e(tete + avant * (c * r * 1.75) + haut * (r * 1.55)), e(tete + avant * (c * r * 0.95) + haut * (r * 0.95)));
+                        break;
+                    }
+                case "gladiateur":
+                    {
+                        Point b = o.M1 + av * 22; V(0xCFD8DC, 4, o.M1, b); V(0xCFD8DC, 2, b, b + av * 5); V(0x8D6E63, 3.4, o.M1 - av * 6, o.M1); V(0xFFC107, 2.6, o.M1 + n * 5, o.M1 - n * 5);
+                        D(0xB71C1C, 1, o.M2.X, o.M2.Y, 13, 13); Anneau(0xFFC107, 2.2, o.M2.X, o.M2.Y, 13); D(0xFFC107, 1, o.M2.X, o.M2.Y, 3.4, 3.4);
+                        var pts = new Point[9];
+                        for (int i = 0; i < 9; i++) { double a = Math.PI * i / 8; pts[i] = e(tete + avant * (-Math.Cos(a) * r * 1.1) + haut * (Math.Sin(a) * r * 1.02 + r * 0.05)); }
+                        Forme(dc, Teinte(0xFFB300), bord, pts);
+                        Forme(dc, Teinte(0xD32F2F), bord, e(tete + avant * (-r * 0.9) + haut * (r * 0.95)), e(tete + avant * (-r * 0.5) + haut * (r * 1.7)), e(tete + avant * (r * 0.5) + haut * (r * 1.75)), e(tete + avant * (r * 0.7) + haut * (r * 1.0)));
+                        break;
+                    }
+                case "samourai":
+                    {
+                        V(0x212121, 3.6, o.M1 - av * 8, o.M1 + av * 4); V(0xFFC107, 4, o.M1 + av * 4 + n * 3, o.M1 + av * 4 - n * 3); V(0xECEFF1, 2.4, o.M1 + av * 4, o.M1 + av * 46);
+                        if (phase < 0.26) D(0xE53935, 1, o.M2.X + 2, o.M2.Y - 4, 4.5, 4.5);
+                        else if (phase < 0.52)
+                        {
+                            double k = (phase - 0.26) / 0.26;
+                            D(0xE53935, 1, 19 + 17 * k, -115 + 15 * k - 230 * k * (1 - k), 4.5, 4.5); T(0x5D4037, 1.2, 19 + 17 * k, -119 + 15 * k - 230 * k * (1 - k), 20 + 17 * k, -122 + 15 * k - 230 * k * (1 - k));
+                        }
+                        else
+                        {
+                            double k = Math.Min(1, (phase - 0.52) / 0.16), y = -100 + 96 * k * k;
+                            foreach (double c in new[] { -1.0, 1.0 }) { double x = 36 + c * (2 + 7 * k); D(0xE53935, 1, x, y, 3, 4.5); D(0xFFF9C4, 1, x - c * 1.6, y, 1.3, 4); }
+                            if (phase < 0.6) T(0xFFFFFF, 1.6, 22, -128, 50, -74);
+                        }
+                        break;
+                    }
+                case "poteau":
+                    T(0x78909C, 5, 24, 0, 24, -150); T(0x546E7A, 10, 24, 0, 24, -5); D(0x546E7A, 1, 24, -151, 3.5, 2.5);
+                    break;
+                case "lasers":
+                    foreach (double[] l in new[] { new double[] { 10, -66, 30 }, new double[] { 28, -16, 44 }, new double[] { 38, -80, 58 } })
+                    {
+                        double c = 0.6 + 0.4 * Math.Sin(9 * f + l[0]);
+                        dc.DrawLine(Dessin.Plume(Color.FromArgb((byte)(90 * c), 0xFF, 0x52, 0x52), 6 * s), e(new Point(l[0], l[1])), e(new Point(l[2], l[1])));
+                        T(0xFF1744, 1.6, l[0], l[1], l[2], l[1]); D(0x37474F, 1, l[0], l[1], 2.2, 2.2); D(0x37474F, 1, l[2], l[1], 2.2, 2.2);
+                    }
+                    break;
+
+                // ------------------------------------------------ vingt-septième fournée : sport
+                case "chistera":
+                    {
+                        Vector w = new Vector(av.Y, -av.X);
+                        Point p1 = o.M1 + av * 10 + w * 3, p2 = o.M1 + av * 20 + w * 8, p3 = o.M1 + av * 27 + w * 15;
+                        V(0xA1887F, 5, o.M1, p1); V(0xA1887F, 5, p1, p2); V(0xA1887F, 4, p2, p3); V(0x6D4C41, 1.2, p1, p2);
+                        if (phase < 0.55) D(0xF5F5F5, 1, p2.X - w.X * 3, p2.Y - w.Y * 3, 3.2, 3.2);
+                        else
+                        {
+                            double k = (phase - 0.55) / 0.45, x = 30 + 260 * k, y = k < 0.55 ? -120 + 220 * k : 1 - 60 * Math.Sin(Math.PI * (k - 0.55) / 0.45);
+                            D(0xF5F5F5, 1, x, Math.Min(-3, y), 3.2, 3.2);
+                        }
+                        break;
+                    }
+                case "ovale":
+                    {
+                        Point c; Vector u;
+                        if (phase < 0.53) { c = Pt(o.M1, av.X * 4, av.Y * 4 - 2); u = av; }
+                        else { double k = (phase - 0.53) / 0.47; c = new Point(30 + 330 * k, -106 - 160 * k + 260 * k * k); u = new Vector(1, -0.6 + 1.2 * k); }
+                        Ovale(0x8D4E2A, c, u, 8, 5);
+                        if (u.Length > 0.01) u.Normalize(); V(0xFFFFFF, 1.3, c - u * 3, c + u * 3);
+                        break;
+                    }
+                case "ovaletouchdown":
+                    if (phase < 0.5) Ovale(0x8D4E2A, Pt(o.M1, av.X * 4, av.Y * 4 - 2), av, 8, 5);
+                    else
+                    {
+                        double k = (phase - 0.5) / 0.5, h = 34 * Math.Abs(Math.Sin(3 * Math.PI * k)) * (1 - k);
+                        Ovale(0x8D4E2A, new Point(56 + 40 * k, -5 - h), new Vector(Math.Cos(12 * k), Math.Sin(12 * k)), 8, 5);
+                    }
+                    break;
+                case "piscine": case "waterpolo":
+                    {
+                        double y = objet == "piscine" ? -78 : -48;
+                        Forme(dc, Teinte(0x29B6F6, 0.38), null, e(new Point(-80, y)), e(new Point(80, y)), e(new Point(80, 0)), e(new Point(-80, 0)));
+                        for (int i = 0; i < 16; i++) T(0xE1F5FE, 1.4, -80 + 10 * i, y + 1.5 * Math.Sin(2 * f + i), -75 + 10 * i, y + 1.5 * Math.Sin(2 * f + i + 1));
+                        if (objet == "waterpolo")
+                        {
+                            Point c = phase < 0.55 ? Pt(o.M1, av.X * 5, av.Y * 5) : new Point(30 + 300 * (phase - 0.55), -140 + 120 * (phase - 0.55));
+                            D(0xFFEB3B, 1, c.X, c.Y, 5, 5); T(0x1E88E5, 1.2, c.X - 5, c.Y, c.X + 5, c.Y); T(0x1E88E5, 1.2, c.X, c.Y - 5, c.X, c.Y + 5);
+                        }
+                        break;
+                    }
+                case "troncecossais":
+                    {
+                        Point a, b;
+                        if (phase < 0.62) { a = Pt(m, 0, 8); b = Pt(m, 4, -104); }
+                        else if (phase < 0.7)
+                        {
+                            double k = K((phase - 0.62) / 0.08), al = Math.PI * k; Point c = new Point(25 + 15 * k, -177 + 117 * k); Vector d = new Vector(Math.Sin(al), -Math.Cos(al));
+                            a = c - d * 56; b = c + d * 56;
+                        }
+                        else if (phase < 0.75) { double th = Math.PI / 2 * K((phase - 0.7) / 0.05); b = new Point(40, -4); a = b + new Vector(Math.Sin(th), -Math.Cos(th)) * 112; }
+                        else { b = new Point(40, -4); a = new Point(152, -4 - 3 * Math.Abs(Math.Sin(30 * (phase - 0.75))) * Math.Max(0, 1 - (phase - 0.75) * 10)); }
+                        V(0x5D4037, 9, a, b); V(0x8D6E63, 5, a, b); D(0xA1887F, 1, a.X, a.Y, 4.5, 4.5);
+                        break;
+                    }
+                case "medaille":
+                    {
+                        Point c = phase > 0.37 && phase < 0.85 ? Pt(o.M1, 3, -1) : Vers(o.Cou, o.Hanche, 0.42) + avant * 3;
+                        V(0x1E88E5, 2.4, Pt(o.Cou, -3, 1), c); V(0xE53935, 2.4, Pt(o.Cou, 3, 1), c);
+                        D(0xFFC107, 1, c.X, c.Y + 4, 5.5, 5.5); Anneau(0xFF8F00, 1.3, c.X, c.Y + 4, 5.5);
+                        break;
+                    }
+                case "perchecassee":
+                    {
+                        Vector u = o.M1 - o.M2; if (u.Length > 0.01) u.Normalize(); else u = new Vector(1, 0);
+                        Point bout = new Point(74, -2), h = o.M1.Y < o.M2.Y ? o.M1 : o.M2;
+                        if (phase < 0.31) V(0xFFB300, 3.4, o.M2 - u * 10, o.M1 + u * 44);
+                        else if (phase < 0.38) { Point mil = Vers(h, bout, 0.5) + new Vector(14, -6); V(0xFFB300, 3.4, h, mil); V(0xFFB300, 3.4, mil, bout); }
+                        else
+                        {
+                            Vector v = bout - h; if (v.Length > 0.01) v.Normalize(); V(0xFFB300, 3.4, h, h + v * 22);
+                            double k = K((phase - 0.38) / 0.1); V(0xFFB300, 3.4, bout, Vers(new Point(60, -60), new Point(118, -3), k));
+                            if (phase < 0.46) for (int i = 0; i < 5; i++) T(0xFFE082, 1.4, 60, -60, 60 + 10 * Math.Cos(i * 1.3), -60 + 10 * Math.Sin(i * 1.3));
+                        }
+                        break;
+                    }
+                case "echarpefoot":
+                    if (phase < 0.62)
+                    {
+                        Point a = o.M1;
+                        for (int i = 1; i <= 8; i++) { double an = 14 * f - 0.25 * i; Point b = Pt(o.M1, 4.5 * i * Math.Cos(an), 4.5 * i * Math.Sin(an) * 0.6); V(i % 2 == 0 ? 0xE53935 : 0xFFFFFF, 5.5, a, b); a = b; }
+                    }
+                    else
+                    {
+                        Point a = o.M2;
+                        for (int i = 1; i <= 8; i++) { Point b = Vers(o.M2, o.M1, i / 8.0); b.Y += 2 * Math.Sin(Math.PI * i / 8.0); V(i % 2 == 0 ? 0xE53935 : 0xFFFFFF, 6, a, b); a = b; }
+                        V(0xE53935, 2, o.M2, Pt(o.M2, -2, 10)); V(0xE53935, 2, o.M1, Pt(o.M1, 2, 10));
+                    }
+                    break;
+                case "elastiquechaises":
+                    {
+                        Chaise(-26, -1); Chaise(46, 1);
+                        var pts = new List<Point> { new Point(-24, -14), new Point(44, -14) };
+                        foreach (Point p in new[] { o.P1, o.P2 }) if (p.Y > -16 && p.X > -20 && p.X < 40) pts.Add(new Point(p.X, Math.Max(-14, p.Y - 1)));
+                        pts.Sort((a, b) => a.X.CompareTo(b.X));
+                        for (int i = 1; i < pts.Count; i++) V(0xF06292, 1.6, pts[i - 1], pts[i]);
+                        break;
+                    }
+
+                // ------------------------------------------------ vingt-septième fournée : vie quotidienne
+                case "oignons":
+                    {
+                        T(0x8D6E63, 4, 16, -52, 60, -52); T(0x6D4C41, 3.5, 20, -52, 20, 0); T(0x6D4C41, 3.5, 56, -52, 56, 0);
+                        R(0xD7A86E, 22, -57, 26, 4);
+                        int coupes = (int)Math.Min(6, phase * 18);
+                        for (int i = 0; i < coupes; i++) D(0xF3E5F5, 1, 38 - 2.6 * i, -59.5, 1.3, 2.2);
+                        D(0xCE93D8, 1, 43, -61.5, 4.5, 4);
+                        V(0xCFD8DC, 2.6, o.M1, o.M1 + av * 11); V(0x5D4037, 3.2, o.M1 - av * 5, o.M1);
+                        if (phase > 0.25) aussi("pleurs");
+                        break;
+                    }
+                case "plumeau":
+                    {
+                        Point b = o.M1 + av * 16; V(0x8D6E63, 2.4, o.M1 - av * 3, b);
+                        for (int i = 0; i < 9; i++) { double a = -0.9 + 0.22 * i; Vector d = av * Math.Cos(a) + n * Math.Sin(a); V(i % 3 == 0 ? 0xFFB300 : (i % 3 == 1 ? 0xE65100 : 0x4E342E), 3, b, b + d * (11 + 2 * Math.Sin(6 * f + i))); }
+                        if (phase > 0.78 && phase < 0.9) { double k = (phase - 0.78) / 0.12; Point c = tete + avant * (r * (1.6 + 2 * k)); for (int i = 0; i < 6; i++) D(0xBDBDBD, 0.8 * (1 - k), c.X + 10 * k * Math.Cos(i), c.Y + 10 * k * Math.Sin(i), 2 + 2 * k, 2 + 2 * k); }
+                        break;
+                    }
+                case "placard":
+                    {
+                        R(0x8D6E63, 36, -112, 34, 112); R(0x4E342E, 39, -108, 28, 104); T(0x8D6E63, 2, 39, -74, 67, -74); T(0x8D6E63, 2, 39, -40, 67, -40);
+                        if (phase < 0.55) { R(0xA1887F, 37, -110, 32, 108); D(0xFFC107, 1, 40, -56, 1.6, 1.6); }
+                        else
+                        {
+                            P(0xA1887F, 36, -110, 24, -104, 24, -6, 36, 0);
+                            double k = K((phase - 0.55) / 0.15);
+                            double[,] b = { { 44, -90, 6, -6 }, { 56, -70, 24, -5 }, { 48, -40, -10, -4 }, { 60, -95, 14, -14 }, { 52, -20, 34, -4 } };
+                            for (int i = 0; i < 5; i++)
+                            {
+                                double x = b[i, 0] + (b[i, 2] - b[i, 0]) * k, y = b[i, 1] + (b[i, 3] - b[i, 1]) * k - 30 * Math.Sin(Math.PI * k);
+                                if (i == 0) R(0xFFCC80, x - 6, y - 6, 12, 10);
+                                else if (i == 1) D(0xE53935, 1, x, y, 5, 5);
+                                else if (i == 2) R(0x90CAF9, x - 8, y - 4, 16, 6);
+                                else if (i == 3) D(0x7E57C2, 1, x, y, 7, 4);
+                                else R(0xA5D6A7, x - 5, y - 8, 10, 10);
+                            }
+                        }
+                        break;
+                    }
+                case "draphousse":
+                    {
+                        double w = Math.Sin(3 * f), z = Math.Cos(5 * f);
+                        Point c = Pt(m, 0, 12);
+                        Forme(dc, Teinte(0xE1F5FE), bord, e(o.M2), e(Pt(m, 2 * z, -5 + 3 * w)), e(o.M1), e(Pt(c, 16, 1 + 3 * z)), e(Pt(c, 10, 15 + 4 * w)), e(Pt(c, -2, 11 + 2 * z)), e(Pt(c, -8, 19 + 3 * z)), e(Pt(c, -16, 4 - 2 * w)));
+                        V(0x81D4FA, 1.3, Pt(c, -9, 2), Pt(c, 3, 8 + 2 * w)); V(0x81D4FA, 1.3, Pt(c, 4, -2), Pt(c, 11, 9)); V(0x81D4FA, 1.3, Pt(c, -4, 12), Pt(c, -9, 16));
+                        break;
+                    }
+                case "nappe":
+                    {
+                        T(0x6D4C41, 4, 26, -52, 76, -52); T(0x5D4037, 3.5, 30, -52, 30, 0); T(0x5D4037, 3.5, 72, -52, 72, 0);
+                        double tr = phase > 0.45 && phase < 0.62 ? 12 * Math.Sin(60 * f) * (0.62 - phase) : 0;
+                        if (phase < 0.45) Forme(dc, Teinte(0xEF5350), bord, e(new Point(24, -55)), e(new Point(78, -55)), e(new Point(78, -40)), e(new Point(75, -53)), e(new Point(27, -53)), e(new Point(24, -40)));
+                        else { double v = Math.Sin(4 * f); Forme(dc, Teinte(0xEF5350), bord, e(o.M1), e(Pt(o.M1, -14, 6 + 3 * v)), e(Pt(o.M1, -24 + 4 * v, 30)), e(Pt(o.M1, -6, 36)), e(Pt(o.M1, 4, 20))); }
+                        D(0xFFFFFF, 1, 42 + tr, -56.5, 7, 1.6); D(0xFFFFFF, 1, 62 + tr, -56.5, 7, 1.6); R(0xB3E5FC, 49 + tr, -66, 5, 9);
+                        P(0x81C784, 68, -55, 74, -55, 72, -66, 70, -66); D(0xE91E63, 1, 71, -70, 3, 3);
+                        break;
+                    }
+                case "bonhommeneige":
+                    {
+                        double x = 50, r1 = 4 + 12 * K((phase - 0.08) / 0.27);
+                        D(0xFAFAFA, 1, x, -r1, r1, r1); Anneau(0xB0BEC5, 1, x, -r1, r1);
+                        if (phase > 0.43) { double r2 = 4 + 7 * K((phase - 0.43) / 0.12); D(0xFAFAFA, 1, x, -30 - r2, r2, r2); Anneau(0xB0BEC5, 1, x, -30 - r2, r2); }
+                        if (phase > 0.6) { double r3 = 3 + 5 * K((phase - 0.6) / 0.1); D(0xFAFAFA, 1, x, -50 - r3, r3, r3); Anneau(0xB0BEC5, 1, x, -50 - r3, r3); }
+                        if (phase > 0.72) { D(0x212121, 1, x - 3, -60, 1, 1); D(0x212121, 1, x - 3, -56, 1, 1); P(0xFF9800, x - 6, -58.5, x - 15, -57, x - 6, -56); D(0x212121, 1, x - 4, -44, 1, 1); D(0x212121, 1, x - 4, -38, 1, 1); }
+                        if (phase > 0.78) { T(0x6D4C41, 1.6, x - 8, -42, x - 20, -50); T(0x6D4C41, 1.6, x + 8, -42, x + 20, -52); }
+                        if (phase > 0.84) { R(0x212121, x - 6, -75, 12, 10); T(0x212121, 2.4, x - 9, -65, x + 9, -65); }
+                        break;
+                    }
+                case "neigesol":
+                    {
+                        Forme(dc, Teinte(0xFAFAFA), bord, e(new Point(-70, 0)), e(new Point(-60, -4)), e(new Point(40, -4)), e(new Point(50, 0)));
+                        if (phase > 0.25) D(0xB3E5FC, 0.7 * Math.Min(1, (phase - 0.25) / 0.2), -26, -5, 26, 3);
+                        for (int i = 0; i < 10; i++) { double y = -150 + ((phase * 1.5 + i * 0.37) % 1) * 146; D(0xFFFFFF, 0.95, -60 + 13 * i + 4 * Math.Sin(3 * f + i), y, 1.6, 1.6); Anneau(0xB0BEC5, 0.6, -60 + 13 * i + 4 * Math.Sin(3 * f + i), y, 1.6); }
+                        break;
+                    }
+                case "verglas":
+                    Forme(dc, Teinte(0xB3E5FC, 0.85), bord, e(new Point(-14, 0)), e(new Point(-8, -3)), e(new Point(48, -3)), e(new Point(56, 0)));
+                    T(0xFFFFFF, 1.4, 0, -1.5, 10, -1.5); T(0xFFFFFF, 1.4, 22, -1.5, 30, -1.5);
+                    break;
+                case "cocotier":
+                    {
+                        for (int i = 0; i < 10; i++) { double y0 = -20 * i, y1 = -20 * (i + 1); T(i % 2 == 0 ? 0x8D6E63 : 0x795548, 7, 24 + Math.Max(0, -y0 - 150) * 0.5, y0, 24 + Math.Max(0, -y1 - 150) * 0.5, y1); }
+                        Point h = new Point(49, -200);
+                        for (int i = 0; i < 6; i++) { double a = -2.9 + 0.95 * i; Point b = Pt(h, 34 * Math.Cos(a), 4 + 18 * Math.Sin(a) + 12); Point mi = Pt(Vers(h, b, 0.5), 0, -7); V(0x43A047, 4, h, mi); V(0x43A047, 4, mi, b); }
+                        Point c = Pt(h, -4, 7);
+                        if (phase > 0.84) c = phase < 0.9 ? Vers(c, Pt(tete, 0, -r - 4), (phase - 0.84) / 0.06 * ((phase - 0.84) / 0.06)) : Cloche(Pt(tete, 0, -r - 4), new Point(40, -5), 14, K((phase - 0.9) / 0.1));
+                        D(0x5D4037, 1, c.X, c.Y, 5, 5); D(0x5D4037, 1, h.X + 5, h.Y + 8, 4.5, 4.5);
+                        if (phase > 0.9 && phase < 0.98) Etoile(Pt(tete, 0, -r - 6), 6, 0xFFEB3B, 1.4);
+                        break;
+                    }
+                case "tasfeuilles":
+                    {
+                        double ap = phase > 0.42 ? K((phase - 0.42) / 0.2) : 0;
+                        int[] c = { 0xD84315, 0xF9A825, 0xEF6C00, 0x8D6E63 };
+                        Dome(0xE65100, 57, 19, 14 - 6 * ap);
+                        for (int i = 0; i < 12; i++) D(c[i % 4], 1, 42 + 3 * i, -3 - (8 - 6 * ap) * Math.Sin(Math.PI * i / 11.0) - (i % 3), 3.2, 2);
+                        if (phase > 0.42 && phase < 0.9)
+                            for (int i = 0; i < 14; i++)
+                            {
+                                double k = (phase - 0.42) / 0.48, a = -Math.PI / 2 + (i - 6.5) * 0.18, v = 120 + 12 * (i % 4);
+                                D(c[i % 4], 1, 54 + Math.Cos(a) * v * k * 0.6 + 4 * Math.Sin(9 * f + i), Math.Min(-2, -10 + Math.Sin(a) * v * k + 160 * k * k), 3, 1.8);
+                            }
+                        break;
+                    }
+                case "ruban":
+                    {
+                        foreach (double x in new[] { 30.0, 66.0 }) { T(0xFFC107, 3, x, 0, x, -62); D(0xFFC107, 1, x, -63, 2.6, 2.6); T(0x5D4037, 6, x - 5, -1, x + 5, -1); }
+                        if (phase < 0.5) { T(0xE53935, 3, 30, -60, 66, -60); P(0xE53935, 48, -60, 42, -65, 42, -55); P(0xE53935, 48, -60, 54, -65, 54, -55); }
+                        else { double k = K((phase - 0.5) / 0.12); T(0xE53935, 3, 30, -60, 32 + 14 * (1 - k), -60 + 16 * k); T(0xE53935, 3, 66, -60, 64 - 14 * (1 - k), -60 + 16 * k); }
+                        Point b = o.M1 + av * 7;
+                        V(0x90A4AE, 1.8, o.M1, b + n * 2.5); V(0x90A4AE, 1.8, o.M1, b - n * 2.5);
+                        Anneau(0xE53935, 1.4, o.M1.X - av.X * 3 + n.X * 2, o.M1.Y - av.Y * 3 + n.Y * 2, 2.2); Anneau(0xE53935, 1.4, o.M1.X - av.X * 3 - n.X * 2, o.M1.Y - av.Y * 3 - n.Y * 2, 2.2);
+                        break;
+                    }
+                case "deminage":
+                    {
+                        R(0x455A64, 24, -20, 24, 20); R(0x263238, 29, -17, 14, 7);
+                        bool coupe = phase > 0.7;
+                        var ft = Ecrit(coupe ? "OK" : "0:0" + Math.Max(1, 9 - (int)(phase * 12)), 6.5 * s, coupe ? 0x69F0AE : 0xFF1744); Point p = e(new Point(36, -13.5)); dc.DrawText(ft, new Point(p.X - ft.Width / 2, p.Y - ft.Height / 2));
+                        T(0xE53935, 1.8, 27, -20, 33, -28); T(0xE53935, 1.8, 33, -28, 40, -20);
+                        if (!coupe) { T(0x1E88E5, 1.8, 30, -20, 37, -30); T(0x1E88E5, 1.8, 37, -30, 45, -20); }
+                        else { T(0x1E88E5, 1.8, 30, -20, 34, -27); T(0x1E88E5, 1.8, 40, -26, 45, -20); }
+                        V(0x546E7A, 2, o.M1, o.M1 + av * 7 + n * 1.5); V(0x546E7A, 2, o.M1, o.M1 + av * 7 - n * 1.5);
+                        break;
+                    }
+                case "hotdog":
+                    {
+                        Point b = Pt(o.M1, av.X * 4, av.Y * 4), c = b;
+                        Ovale(0xE0A060, b, n, 9, 4);
+                        if (phase > 0.36 && phase < 0.6) { double k = (phase - 0.36) / 0.24; c = Cloche(b, o.M2, 30, k); }
+                        Ovale(0xC62828, c, n, 10, 2.2);
+                        if (phase < 0.36 || phase > 0.6) T(0xFFEB3B, 1.2, c.X - 5, c.Y - 2.5, c.X + 5, c.Y - 2.5);
+                        break;
+                    }
+                case "sandwich":
+                    {
+                        Point c = Pt(m, 6, 0); double w = phase > 0.6 ? 26 : 32, x = c.X - 16;
+                        R(0xE0A060, x, c.Y - 11, w, 6); R(0x66BB6A, x - 1, c.Y - 5, w + 2, 3); R(0xE53935, x + 1, c.Y - 2, w - 2, 3); R(0xFFD54F, x, c.Y + 1, w, 3); R(0xE0A060, x, c.Y + 4, w, 6);
+                        if (phase > 0.6) { D(0xE0A060, 1, x + w, c.Y - 6, 2, 2); D(0xE0A060, 1, x + w, c.Y + 6, 2, 2); }
+                        break;
+                    }
+                case "gourde":
+                    { Point c = Pt(o.M1, av.X * 3, av.Y * 3); D(0x2E7D32, 1, c.X, c.Y, 5.5, 7); D(0x1B5E20, 1, c.X, c.Y, 3, 4.5); V(0x9E9E9E, 2.4, Pt(c, 0, -7), Pt(c, 0, -10)); break; }
+                case "fontaineeau":
+                    {
+                        T(0x90A4AE, 6, 34, 0, 34, -50); D(0xB0BEC5, 1, 34, -52, 10, 3); D(0x4FC3F7, 1, 34, -53, 8, 1.6);
+                        if (phase > 0.42 && phase < 0.5)
+                        {
+                            Point b = Pt(bouche, 2, 0), a = new Point(34, -56);
+                            for (int i = 0; i < 6; i++) V(0x4FC3F7, 2.6, Cloche(a, b, 7, i / 6.0), Cloche(a, b, 7, (i + 1) / 6.0));
+                            for (int i = 0; i < 6; i++) D(0x81D4FA, 1, b.X + 4 * Math.Cos(i * 1.1), b.Y + 4 * Math.Sin(i * 1.1), 1.4, 1.4);
+                        }
+                        else if (phase <= 0.42) { T(0x4FC3F7, 2, 34, -56, 32, -62); T(0x4FC3F7, 2, 32, -62, 30, -57); }
+                        if (phase > 0.5 && phase < 0.8) for (int i = 0; i < 3; i++) { double k = (5 * phase + i / 3.0) % 1; D(0x4FC3F7, 1 - k, tete.X + 5 - 4 * i, tete.Y + r + 18 * k, 1.5, 2.2); }
+                        break;
+                    }
+                case "silex":
+                    {
+                        P(0x9E9E9E, o.M1.X - 3, o.M1.Y - 2, o.M1.X + 3, o.M1.Y - 3, o.M1.X + 4, o.M1.Y + 2, o.M1.X - 2, o.M1.Y + 3);
+                        P(0x757575, o.M2.X - 3, o.M2.Y - 3, o.M2.X + 3, o.M2.Y - 2, o.M2.X + 3, o.M2.Y + 3, o.M2.X - 3, o.M2.Y + 2);
+                        T(0x6D4C41, 2.4, 26, -2, 42, -6); T(0x6D4C41, 2.4, 28, -6, 44, -2); T(0x8D6E63, 2.4, 30, -3, 40, -4);
+                        foreach (double t in new[] { 0.3, 0.4, 0.5 })
+                            if (phase > t && phase < t + 0.05) for (int i = 0; i < 6; i++) { double a = i * 1.05 + t * 10, k = (phase - t) / 0.05; D(0xFFEB3B, 1 - k, m.X + 10 * k * Math.Cos(a), m.Y + 10 * k * Math.Sin(a) + 20 * k, 1.4, 1.4); }
+                        if (phase > 0.6) { double h = 12 * K((phase - 0.6) / 0.1) * (0.85 + 0.15 * Math.Sin(14 * f)); P(0xFF6F00, 28, -4, 34, -4 - h * 1.4, 40, -4); P(0xFFCA28, 31, -4, 34, -4 - h * 0.8, 37, -4); }
+                        break;
+                    }
+                case "filetpapillon":
+                    {
+                        Point b = o.M1 + av * 30; V(0x8D6E63, 2.2, o.M1 - av * 4, b);
+                        Point c = b + av * 6; Anneau(0x90A4AE, 1.4, c.X, c.Y, 6);
+                        Forme(dc, Teinte(0xFFFFFF, 0.55), Dessin.Plume(Teinte(0xB0BEC5), Math.Max(1, 0.8 * s)), e(c + n * 6), e(c - n * 6), e(c + av * 16));
+                        Point pap;
+                        if (phase < 0.5) pap = new Point(40 + 20 * Math.Sin(3 * f), -100 + 16 * Math.Sin(5 * f));
+                        else if (phase < 0.62) pap = c + av * 8;
+                        else if (phase < 0.85) pap = Cloche(c + av * 8, Pt(tete, r * 1.1, -2), 20, K((phase - 0.62) / 0.23));
+                        else pap = Pt(tete, r * 1.05, -2);
+                        double ail = 3 + 3 * Math.Abs(Math.Sin(12 * f));
+                        D(0xAB47BC, 1, pap.X - 2.5, pap.Y - ail * 0.6, 3, ail); D(0xFFB300, 1, pap.X + 2.5, pap.Y - ail * 0.6, 3, ail); T(0x212121, 1.4, pap.X, pap.Y - 3, pap.X, pap.Y + 3);
+                        break;
+                    }
+                case "metre":
+                    {
+                        Point a = o.M2, b = phase < 0.62 ? o.M1 : (phase < 0.66 ? Vers(o.M1, o.M2, (phase - 0.62) / 0.04) : o.M2);
+                        V(0xFFEB3B, 2.6, a, b);
+                        Vector u = b - a; double l = u.Length;
+                        if (l > 1) { u.Normalize(); for (double d = 6; d < l; d += 6) V(0x212121, 0.9, a + u * d, a + u * d + new Vector(-u.Y, u.X) * 2); }
+                        R(0xFFC107, a.X - 5, a.Y - 5, 10, 10); D(0x212121, 1, a.X, a.Y, 2, 2);
+                        break;
+                    }
+                case "machineecrire":
+                    {
+                        T(0x6D4C41, 4, 16, -52, 58, -52); T(0x5D4037, 3.5, 20, -52, 20, 0); T(0x5D4037, 3.5, 54, -52, 54, 0);
+                        aussi("chaisesimple");
+                        double ch = phase < 0.4 ? -10 * (phase / 0.4) : (phase < 0.46 ? -10 + 10 * (phase - 0.4) / 0.06 : (phase < 0.81 ? -10 * (phase - 0.46) / 0.35 : (phase < 0.88 ? -10 + 10 * (phase - 0.81) / 0.07 : 0)));
+                        R(0x2E7D32, 22, -64, 26, 10); R(0x1B5E20, 22, -60, 26, 3);
+                        R(0x424242, 20 + ch, -70, 30, 5); R(0xFFFFFF, 26 + ch, -86, 16, 16);
+                        for (int i = 0; i < Math.Min(5, (int)(phase * 8)); i++) T(0x9E9E9E, 0.9, 28 + ch, -83 + 2.6 * i, 40 + ch, -83 + 2.6 * i);
+                        break;
+                    }
+                case "guirlande":
+                    {
+                        Point a = o.M2;
+                        if (phase < 0.8)
+                            for (int i = 1; i <= 14; i++)
+                            {
+                                Point b = Vers(o.M2, o.M1, i / 14.0); b.X += 9 * Math.Sin(i * 2.1 + f); b.Y += 9 * Math.Cos(i * 1.7 + 2 * f);
+                                V(0x2E7D32, 1.4, a, b); if (i % 2 == 0) D(gaies[i / 2 % 5], 1, b.X, b.Y, 2, 2); a = b;
+                            }
+                        else
+                            for (int i = 1; i <= 10; i++)
+                            {
+                                Point b = Vers(o.M2, o.M1, i / 10.0); b.Y += 10 * Math.Sin(Math.PI * i / 10.0);
+                                V(0x2E7D32, 1.4, a, b); D(gaies[i % 5], Math.Sin(10 * f + i) > 0 ? 1 : 0.4, b.X, b.Y + 2, 2.2, 2.6); a = b;
+                            }
+                        break;
+                    }
+                case "telecommande":
+                    { Point a = o.M1 - av * 2, b = o.M1 + av * 10; V(0x263238, 5, a, b); D(0xE53935, 1, b.X - av.X * 2, b.Y - av.Y * 2, 1.2, 1.2); D(0x90A4AE, 1, a.X + av.X * 6, a.Y + av.Y * 6, 1, 1); break; }
+                case "portevitree":
+                    {
+                        Forme(dc, Teinte(0xB3E5FC, 0.3), Dessin.Plume(Teinte(0x90A4AE), Math.Max(1, 1.6 * s)), e(new Point(22, 0)), e(new Point(22, -124)), e(new Point(28, -124)), e(new Point(28, 0)));
+                        T(0xFFFFFF, 1.2, 24, -100, 26, -110);
+                        if (phase > 0.3) for (int i = 0; i < 6; i++) T(0xECEFF1, 1, 23, -96, 23 + 3 * Math.Cos(i * 1.05), -96 + 7 * Math.Sin(i * 1.05));
+                        if (phase > 0.3 && phase < 0.75) for (int i = 0; i < 3; i++) { double a = 4 * f + i * 2.1; Etoile(Pt(tete, 9 * Math.Cos(a), -r - 4 + 3 * Math.Sin(a)), 2.4, 0xFFEB3B, 1.2); }
+                        break;
+                    }
+                case "coupdesoleil":
+                    {
+                        double k = phase < 0.3 ? 0 : 0.55 * K((phase - 0.3) / 0.25);
+                        if (k > 0)
+                        {
+                            Pen p = Dessin.Plume(Teinte(0xFF5252, k), Math.Max(2, epaisseur * 0.9));
+                            dc.DrawLine(p, e(o.Hanche), e(o.Cou)); dc.DrawLine(p, e(o.Cou), e(o.C1)); dc.DrawLine(p, e(o.C1), e(o.M1)); dc.DrawLine(p, e(o.Cou), e(o.C2)); dc.DrawLine(p, e(o.C2), e(o.M2));
+                            dc.DrawLine(p, e(o.Hanche), e(o.G1)); dc.DrawLine(p, e(o.G1), e(o.P1)); dc.DrawLine(p, e(o.Hanche), e(o.G2)); dc.DrawLine(p, e(o.G2), e(o.P2));
+                            dc.DrawEllipse(Pinceau(0xFF5252, k * 0.8), null, e(tete), r * s * 0.92, r * s * 0.92);
+                        }
+                        if (phase < 0.42) { D(0xFFEB3B, 1, -70, -150, 12, 12); for (int i = 0; i < 8; i++) T(0xFFC107, 1.6, -70 + 15 * Math.Cos(i * 0.785), -150 + 15 * Math.Sin(i * 0.785), -70 + 20 * Math.Cos(i * 0.785), -150 + 20 * Math.Sin(i * 0.785)); }
+                        break;
+                    }
+                case "citron":
+                    {
+                        Point c = Pt(o.M1, av.X * 4, av.Y * 4); Ovale(0xFFEB3B, c, av, 6, 4.5); D(0xFFF59D, 1, c.X, c.Y, 3.4, 2.6);
+                        if (phase > 0.25 && phase < 0.45) for (int i = 0; i < 3; i++) D(0xFFF176, 1, c.X + 5 + 3 * i, c.Y - 4 - ((phase * 7 + i * 0.3) % 1) * 8, 1.2, 1.2);
+                        break;
+                    }
+                case "cornet":
+                    {
+                        Point c = o.M1; double sc = 1 - 0.7 * K(phase / 0.55);
+                        D(0xF8BBD0, 1, c.X, c.Y - 6 - 2 * sc, 5 * sc, 4.5 * sc); D(0xFFF9C4, 1, c.X, c.Y - 3, 5, 3);
+                        P(0xD7A86E, c.X - 5, c.Y - 2, c.X + 5, c.Y - 2, c.X, c.Y + 11);
+                        if (phase > 0.55 && phase < 0.8) for (int i = 0; i < 3; i++) Etoile(Pt(tete, -8 + 8 * i, -r - 8), 3.5, 0x4FC3F7, 1.3);
+                        break;
+                    }
+                case "thermometre":
+                    {
+                        Point a = Pt(bouche, 1, 0), b = a + avant * 13 - haut * 3;
+                        V(0xECEFF1, 2.4, a, b); D(0xE53935, 1, b.X, b.Y, 2, 2);
+                        if (phase > 0.6 && phase < 0.72) { double k = (phase - 0.6) / 0.12; Point c = tete + avant * (r * (1.6 + 2.5 * k)); for (int i = 0; i < 7; i++) { double an = -0.6 + 0.2 * i; D(0xE0F7FA, 0.9 * (1 - k), c.X + 12 * k * Math.Cos(an), c.Y + 12 * k * Math.Sin(an), 2 + 2 * k, 2 + 2 * k); } }
+                        break;
+                    }
+                case "panierchampi":
+                    {
+                        Point c = Pt(o.M2, 0, 7);
+                        double[] x = { 36, 48, 56 }, t = { 0.12, 0.4, 0.68 };
+                        int dans = 0;
+                        for (int i = 0; i < 3; i++)
+                            if (phase < t[i]) { T(0xFFF8E1, 2.6, x[i], 0, x[i], -5); D(0xD32F2F, 1, x[i], -6, 5, 3.4); D(0xFFFFFF, 1, x[i] - 2, -7, 0.9, 0.9); }
+                            else dans++;
+                        for (int i = 0; i < dans; i++) D(0xD32F2F, 1, c.X - 5 + 5 * i, c.Y - 5, 3.5, 2.6);
+                        P(0x8D6E63, c.X - 9, c.Y - 4, c.X + 9, c.Y - 4, c.X + 7, c.Y + 6, c.X - 7, c.Y + 6);
+                        V(0x6D4C41, 1.6, Pt(c, -8, -4), Pt(o.M2, 0, -1)); V(0x6D4C41, 1.6, Pt(c, 8, -4), Pt(o.M2, 0, -1));
+                        break;
+                    }
+                case "joues":
+                    {
+                        double k = 0.35 + 0.55 * K(phase / 0.3);
+                        Point c = tete + avant * (0.45 * r) - haut * (0.3 * r);
+                        dc.DrawEllipse(Pinceau(0xFF8A80, 0.3 * k), null, e(tete), r * s * 0.95, r * s * 0.95);
+                        D(0xF06292, k, c.X, c.Y, 0.32 * r, 0.22 * r);
+                        break;
+                    }
+                case "ombreportee":
+                    {
+                        Func<Point, Point> w = p => e(new Point(p.X * 1.25 - 46, p.Y * 1.25));
+                        Pen p2 = Dessin.Plume(Color.FromArgb(70, 0, 0, 0), Math.Max(2, epaisseur * 1.2));
+                        dc.DrawLine(p2, w(o.Hanche), w(o.Cou)); dc.DrawLine(p2, w(o.Cou), w(o.C1)); dc.DrawLine(p2, w(o.C1), w(o.M1)); dc.DrawLine(p2, w(o.Cou), w(o.C2)); dc.DrawLine(p2, w(o.C2), w(o.M2));
+                        dc.DrawLine(p2, w(o.Hanche), w(o.G1)); dc.DrawLine(p2, w(o.G1), w(o.P1)); dc.DrawLine(p2, w(o.Hanche), w(o.G2)); dc.DrawLine(p2, w(o.G2), w(o.P2));
+                        dc.DrawEllipse(new SolidColorBrush(Color.FromArgb(70, 0, 0, 0)), null, w(tete), r * s * 1.25, r * s * 1.25);
+                        break;
+                    }
+
+                case "golfrate":
+                    aussi("club");
+                    T(0xFFC107, 1.4, 42, -2.5, 42, 0); D(0xFFFFFF, 1, 42, -5, 2.6, 2.6); Anneau(0x9E9E9E, 0.8, 42, -5, 2.6);
+                    break;
+                case "pleurs":
+                    for (int i = 0; i < 6; i++)
+                    {
+                        double k = (5 * phase + i / 6.0) % 1;
+                        Point p = tete + avant * (r * (0.5 + 0.3 * k + (i % 2) * 0.12)) - haut * (r * 0.05) + new Vector(0, 6 + 30 * k * k);
+                        dc.DrawEllipse(Pinceau(0x64B5F6, 1 - 0.7 * k), null, e(p), 2 * s, 3 * s);
+                    }
+                    V(0x90CAF9, 1.2, tete + avant * (r * 0.45) - haut * (r * 0.05), tete + avant * (r * 0.55) - haut * (r * 0.75));
+                    break;
+                case "lutrin":
+                    P(0x6D4C41, 22, 0, 46, 0, 42, -6, 26, -6); T(0x5D4037, 5, 34, -6, 34, -54);
+                    P(0x8D6E63, 18, -52, 44, -60, 46, -54, 20, -46); R(0xFFFFFF, 24, -58, 12, 4);
+                    T(0x424242, 1.6, 42, -58, 30, -78); D(0x212121, 1, 30, -80, 2.6, 3.4);
+                    break;
+
+                // ------------------------------------------------ vingt-septième fournée : gestes, bêtes, déplacements
+                case "semaphore":
+                    for (int i = 0; i < 2; i++)
+                    {
+                        Point h = i == 0 ? o.M1 : o.M2; Vector u = i == 0 ? av : av2, w = new Vector(-u.Y, u.X);
+                        Point b = h + u * 12; V(0x5D4037, 1.8, h - u * 2, b);
+                        Forme(dc, Teinte(0xE53935), bord, e(b), e(b + w * 10), e(b - u * 10 + w * 10)); Forme(dc, Teinte(0xFFEB3B), bord, e(b), e(b - u * 10), e(b - u * 10 + w * 10));
+                    }
+                    break;
+                case "nezclown":
+                    { Point c = tete + avant * r - haut * (r * 0.05); D(0xE53935, 1, c.X, c.Y, 3.6, 3.6); D(0xFFFFFF, 0.8, c.X - 1, c.Y - 1.2, 1, 1); break; }
+                case "telepathie":
+                    if (phase > 0.25 && phase < 0.8)
+                        for (int i = 0; i < 3; i++) { double k = (2.5 * phase + i / 3.0) % 1; dc.DrawEllipse(null, Dessin.Plume(Teinte(0xBA68C8, 1 - k), Math.Max(1, 1.6 * s)), e(tete), (r + 4 + 22 * k) * s, (r + 4 + 22 * k) * s); }
+                    break;
+                case "langue":
+                    { Point c = Pt(bouche, 1, 1); P(0xF06292, c.X - 1, c.Y - 2, c.X + 6 + Math.Sin(12 * f), c.Y + 1, c.X + 5, c.Y + 5, c.X - 1, c.Y + 2); break; }
+                case "vagues":
+                    {
+                        for (int i = 0; i < 14; i++) { double x = -70 + 11 * i, y = -3 - 2 * Math.Sin(3 * f + i); P(0x4FC3F7, x, 0, x + 5.5, y - 4, x + 11, 0); }
+                        if (phase > 0.5 && phase < 0.72) { double k = (phase - 0.5) / 0.22; for (int i = 0; i < 7; i++) { double a = Math.PI * (0.15 + 0.7 * i / 6.0); D(0x81D4FA, 1 - k, o.Cou.X + 30 * k * Math.Cos(a) * (i % 2 == 0 ? 1 : -1), -30 * k * Math.Sin(a) + 40 * k * k, 2.4, 2.4); } }
+                        break;
+                    }
+                case "noisette":
+                    { Point c = Pt(m, 3, -2); D(0x8D6E63, 1, c.X, c.Y, 3.4, 4); D(0x5D4037, 1, c.X, c.Y - 3.4, 3.2, 1.4); break; }
+                case "branche":
+                    T(0x6D4C41, 5, -40, -118, 60, -122); T(0x6D4C41, 3, 30, -121, 44, -132); for (int i = 0; i < 5; i++) D(0x66BB6A, 1, -30 + 20 * i, -126 - 3 * (i % 2), 6, 3.5);
+                    break;
+                case "troncarbre":
+                    R(0x795548, 20, -160, 12, 160); T(0x5D4037, 1.2, 24, -40, 25, -60); T(0x5D4037, 1.2, 28, -90, 27, -110); D(0x43A047, 1, 26, -170, 26, 18); D(0x66BB6A, 1, 14, -160, 14, 10); D(0x66BB6A, 1, 40, -162, 14, 10);
+                    break;
+                case "troncpic":
+                    R(0x6D4C41, 27, -170, 12, 170); for (int i = 0; i < Math.Min(4, (int)(phase * 9)); i++) D(0x3E2723, 1, 28, -94 + 3 * i, 1.4, 1.2); D(0x388E3C, 1, 33, -178, 22, 14);
+                    break;
+                case "fleurtige":
+                    T(0x43A047, 2.2, 36, 0, 34, -88); P(0x66BB6A, 35, -40, 44, -46, 36, -36);
+                    for (int i = 0; i < 5; i++) { double a = i * 1.2566; D(0xEC407A, 1, 34 + 5 * Math.Cos(a), -92 + 5 * Math.Sin(a), 3.4, 3.4); }
+                    D(0xFFEB3B, 1, 34, -92, 2.4, 2.4);
+                    break;
+                case "jetbaleine":
+                    if (phase > 0.42 && phase < 0.86)
+                    {
+                        double k = Math.Min(1, (phase - 0.42) / 0.08), h = 46 * k * (1 - Math.Max(0, (phase - 0.78) / 0.08));
+                        Point b = tete + haut * r;
+                        for (int i = -2; i <= 2; i++) V(0x4FC3F7, 2.4, b, Pt(b, 7 * i * k, -h + Math.Abs(i) * 6));
+                        for (int i = 0; i < 6; i++) D(0x81D4FA, 1, b.X + 12 * Math.Cos(i * 1.05 + 4 * f) * k, b.Y - h + 4 * Math.Sin(i * 1.05), 1.8, 1.8);
+                    }
+                    break;
+                case "bambou":
+                    {
+                        Vector u = o.M1 - o.M2; if (u.Length < 0.01) u = new Vector(0, -1); u.Normalize();
+                        Point a = o.M2 - u * 6, b = o.M1 + u * 12; V(0x9CCC65, 3.4, a, b);
+                        for (int i = 1; i < 4; i++) V(0x558B2F, 3.8, Vers(a, b, i / 4.0) - u * 0.6, Vers(a, b, i / 4.0) + u * 0.6);
+                        V(0x7CB342, 1.6, b, b + new Vector(6, -4));
+                        break;
+                    }
+                case "ballonnez":
+                    {
+                        double saut = phase > 0.44 && phase < 0.56 ? 34 * Math.Sin(Math.PI * (phase - 0.44) / 0.12) : 0;
+                        Point c = tete + avant * (r * 0.95) + new Vector(0, -7 - saut);
+                        D(0xE53935, 1, c.X, c.Y, 7, 7); D(0xFFFFFF, 1, c.X, c.Y, 7, 2.4); D(0x1E88E5, 1, c.X, c.Y, 2.4, 7);
+                        break;
+                    }
+                case "troncronge":
+                    {
+                        double k = Math.Min(1, phase / 0.75);
+                        R(0x795548, 32, -150, 14, 150);
+                        Forme(dc, Teinte(0xFFE0B2), null, e(new Point(32, -72)), e(new Point(32 + 8 * k, -66)), e(new Point(32, -60)));
+                        if (phase > 0.2 && phase < 0.8) for (int i = 0; i < 4; i++) { double u = (4 * phase + i / 4.0) % 1; D(0xFFCC80, 1 - u, 30 - 14 * u, -66 + 40 * u * u - 6 * u, 1.6, 1.2); }
+                        D(0x43A047, 1, 39, -158, 20, 14);
+                        break;
+                    }
+                case "piquants":
+                    if ((phase > 0.24 && phase < 0.62) || (phase > 0.76 && phase < 0.86))
+                    {
+                        Point c = Vers(o.Hanche, o.Cou, 0.5);
+                        for (int i = 0; i < 14; i++) { Vector d = new Vector(Math.Cos(Math.PI * (0.9 + 1.2 * i / 13.0)), Math.Sin(Math.PI * (0.9 + 1.2 * i / 13.0))); V(0x5D4037, 2, c + d * 16, c + d * 25); }
+                    }
+                    break;
+                case "miette":
+                    { Point c = Pt(m, 0, -9); P(0xD7A86E, c.X - 14, c.Y + 6, c.X - 10, c.Y - 8, c.X + 2, c.Y - 12, c.X + 14, c.Y - 4, c.X + 12, c.Y + 7); D(0xA1887F, 1, c.X - 4, c.Y - 2, 1.4, 1.4); D(0xA1887F, 1, c.X + 5, c.Y + 1, 1.4, 1.4); break; }
+                case "paddle":
+                    {
+                        double y = Math.Max(o.P1.Y, o.P2.Y) + 1;
+                        P(0xFFB300, -34, y, 40, y, 46, y + 2, -38, y + 3);
+                        Vector u = o.M1 - o.M2; if (u.Length < 0.01) u = new Vector(0, 1); u.Normalize();
+                        Point b = o.M1 + u * 64; V(0x37474F, 2.4, o.M2 - u * 4, b); Ovale(0x263238, b, u, 6, 2.6);
+                        for (int i = 0; i < 12; i++) T(0x4FC3F7, 2, -70 + 13 * i, y + 4 + Math.Sin(2 * f + i), -63 + 13 * i, y + 4 + Math.Sin(2 * f + i + 1));
+                        break;
+                    }
+                case "skeleton":
+                    P(0x546E7A, -30, -9, 44, -9, 48, -5, -30, -5); T(0x90A4AE, 1.6, -26, -3, 42, -3); T(0x90A4AE, 1.6, 42, -3, 48, -6);
+                    break;
+                case "chaussuresclown":
+                    foreach (Point p in new[] { o.P1, o.P2 }) { D(0xE53935, 1, p.X + 7, p.Y - 2, 11, 4.2); D(0xFFFFFF, 0.7, p.X + 11, p.Y - 4, 3, 1.2); }
+                    break;
+                case "raquettesneige":
+                    foreach (Point p in new[] { o.P1, o.P2 }) { Ovale(0x8D6E63, Pt(p, 3, -1), new Vector(1, 0), 12, 2.4); T(0x5D4037, 0.9, p.X - 7, p.Y - 1, p.X + 13, p.Y - 1); }
+                    break;
+                case "sacados":
+                    {
+                        Vector bas = o.Hanche - o.Cou; double l = Math.Max(1, bas.Length); bas.Normalize(); Vector ar = new Vector(-bas.Y, bas.X);
+                        Point h = o.Cou + bas * (l * 0.1) + ar * 4;
+                        Forme(dc, Teinte(0x2E7D32), bord, e(h), e(h + ar * 24), e(h + ar * 26 + bas * (l * 0.95)), e(h + bas * (l * 0.9)));
+                        Forme(dc, Teinte(0x1B5E20), bord, e(h + ar * 6 + bas * (l * 0.55)), e(h + ar * 22 + bas * (l * 0.55)), e(h + ar * 23 + bas * (l * 0.85)), e(h + ar * 6 + bas * (l * 0.85)));
+                        Point z = h + ar * 13 - bas * 6; D(0x8D6E63, 1, z.X, z.Y, 12, 5);
+                        break;
+                    }
+
+                // ------------------------------------------------ vingt-septième fournée : duos
+                case "sumoarene": case "sumo":
+                    {
+                        if (objet == "sumoarene") { D(0xD7CCC8, 0.9, 42, 0, 74, 4); dc.DrawEllipse(null, Dessin.Plume(Teinte(0xFFF8E1), Math.Max(1.2, 2 * s)), e(new Point(42, 0)), 66 * s, 3 * s); }
+                        Vector bas = o.Hanche - o.Cou; if (bas.Length > 0.01) bas.Normalize(); Vector w = new Vector(-bas.Y, bas.X);
+                        Forme(dc, Teinte(objet == "sumo" ? 0x1565C0 : 0x6A1B9A), bord, e(o.Hanche - w * 7 - bas * 4), e(o.Hanche + w * 7 - bas * 4), e(o.Hanche + w * 6 + bas * 3), e(o.Hanche - w * 6 + bas * 3));
+                        break;
+                    }
+                case "volleyduo":
+                    {
+                        Point c;
+                        if (phase < 0.08) c = new Point(28, -64);
+                        else if (phase < 0.33) c = Cloche(new Point(28, -70), new Point(112, -70), 90, (phase - 0.08) / 0.25);
+                        else if (phase < 0.58) c = Cloche(new Point(112, -70), new Point(12, -118), 70, (phase - 0.33) / 0.25);
+                        else if (phase < 0.83) c = Cloche(new Point(12, -118), new Point(126, -150), 50, (phase - 0.58) / 0.25);
+                        else if (phase < 0.9) c = Vers(new Point(126, -150), new Point(40, -5), (phase - 0.83) / 0.07);
+                        else { double k = (phase - 0.9) / 0.1; c = new Point(40 - 90 * k, -5 - 26 * Math.Abs(Math.Sin(2 * Math.PI * k)) * (1 - k)); }
+                        D(0xFFFFFF, 1, c.X, c.Y, 5.5, 5.5); Anneau(0x1E88E5, 1.2, c.X, c.Y, 5.5); T(0xFFC107, 1.2, c.X - 5, c.Y, c.X + 5, c.Y);
+                        break;
+                    }
+                case "grandbuisson":
+                    D(0x2E7D32, 1, 30, -24, 20, 24); D(0x2E7D32, 1, 62, -24, 20, 24); D(0x388E3C, 1, 46, -44, 28, 34); D(0x43A047, 1, 36, -66, 16, 16); D(0x43A047, 1, 56, -68, 16, 16); D(0x43A047, 1, 46, -10, 30, 10);
+                    D(0xE53935, 1, 40, -50, 2.2, 2.2); D(0xE53935, 1, 56, -36, 2.2, 2.2); D(0xE53935, 1, 50, -70, 2.2, 2.2);
+                    break;
+                case "rosebouche":
+                    {
+                        Point a = Pt(bouche, 0, 1), b = a + avant * 12 - haut * 2;
+                        V(0x388E3C, 1.8, a - avant * 3, b); Point fe = a + avant * 6; P(0x43A047, fe.X, fe.Y, fe.X + 3, fe.Y - 4, fe.X + 4, fe.Y);
+                        D(0xD81B60, 1, b.X + 1, b.Y, 3.4, 3); D(0xAD1457, 1, b.X + 1, b.Y, 1.6, 1.4);
+                        break;
+                    }
+                case "pieceduo":
+                    {
+                        Point c; double w = 4;
+                        if (phase < 0.2) c = Pt(o.M1, 1, -2);
+                        else if (phase < 0.42) { double k = (phase - 0.2) / 0.22; c = Cloche(Pt(o.M1, 1, -2), Pt(o.M2, 0, -3), 70, k); w = 4 * Math.Abs(Math.Cos(30 * k)); }
+                        else c = Pt(o.M2, 0, -3);
+                        w = Math.Max(0.8, w);
+                        D(0xFFC107, 1, c.X, c.Y, w, 4); dc.DrawEllipse(null, Dessin.Plume(Teinte(0xFF8F00), Math.Max(1, 0.9 * s)), e(c), w * s, 4 * s);
+                        if (phase > 0.5 && phase < 0.7) Etoile(Pt(c, 0, -10), 5, 0xFFD54F, 1.4);
+                        break;
+                    }
+                case "criondes":
+                    if (phase > 0.62 && phase < 0.76)
+                        for (int i = 0; i < 3; i++)
+                        {
+                            double k = ((phase - 0.62) * 6 + i / 3.0) % 1; Point c = Pt(bouche, 6 + 26 * k, 0); Pen p = Dessin.Plume(Teinte(0xFF7043, 1 - k), Math.Max(1.2, 2 * s));
+                            dc.DrawLine(p, e(Pt(c, -2, -6 - 6 * k)), e(Pt(c, 2, 0))); dc.DrawLine(p, e(Pt(c, 2, 0)), e(Pt(c, -2, 6 + 6 * k)));
+                        }
+                    break;
+                case "dortdebout":
+                    if (phase < 0.68)
+                        for (int i = 0; i < 3; i++)
+                        {
+                            double k = (1.5 * phase + i / 3.0) % 1; var ft = Ecrit("z", (7 + 6 * k) * s, 0x7986CB);
+                            Point p = e(Pt(tete, 6 + 14 * k, -r - 6 - 22 * k)); dc.DrawText(ft, new Point(p.X - ft.Width / 2, p.Y - ft.Height / 2));
+                        }
+                    break;
+                case "echiquierduo":
+                    {
+                        aussi("chaisesimple");
+                        T(0x6D4C41, 4, 20, -50, 50, -50); T(0x5D4037, 3.5, 35, -50, 35, 0); T(0x5D4037, 6, 28, 0, 42, 0);
+                        if (phase < 0.7)
+                        {
+                            R(0xECEFF1, 22, -54, 26, 3); for (int i = 0; i < 4; i++) R(0x37474F, 22 + 6.5 * i, -54, 3.25, 3);
+                            double[] px = { 24, 28, 42, 46 }; int[] pc = { 0xFAFAFA, 0xFAFAFA, 0x212121, 0x212121 };
+                            if (phase > 0.22) px[1] = 33; if (phase > 0.36) px[2] = 37; if (phase > 0.57) px[0] = 30;
+                            for (int i = 0; i < 4; i++) { P(pc[i], px[i] - 2, -54, px[i] + 2, -54, px[i] + 1, -60, px[i] - 1, -60); D(pc[i], 1, px[i], -61, 1.8, 1.8); }
+                        }
+                        else
+                        {
+                            double k = Math.Min(1, (phase - 0.7) / 0.14), a = 7 * k;
+                            Point c = Cloche(new Point(35, -54), new Point(12, -3), 60, k); Vector u = new Vector(Math.Cos(a), Math.Sin(a)), w = new Vector(-u.Y, u.X);
+                            Forme(dc, Teinte(0xECEFF1), bord, e(c - u * 13 - w * 1.5), e(c + u * 13 - w * 1.5), e(c + u * 13 + w * 1.5), e(c - u * 13 + w * 1.5));
+                            for (int i = 0; i < 4; i++) { Point p = Cloche(new Point(24 + 7 * i, -60), new Point(-20 + 16 * i, -3), 40 + 15 * i, k); D(i < 2 ? 0xFAFAFA : 0x212121, 1, p.X, p.Y, 2, 3); }
+                        }
+                        break;
+                    }
+                case "marionnettiste":
+                    T(0x8D6E63, 4, -10, -40, 10, -40); T(0x6D4C41, 3, -8, -40, -11, 0); T(0x6D4C41, 3, 8, -40, 11, 0); T(0x6D4C41, 2, -9, -18, 9, -18);
+                    T(0x5D4037, 3, m.X - 9, m.Y, m.X + 9, m.Y); T(0x5D4037, 3, m.X, m.Y - 6, m.X, m.Y + 6);
+                    break;
+                case "marionnettefils":
+                    {
+                        Pen fil = Dessin.Plume(Color.FromArgb(210, 0x75, 0x75, 0x75), Math.Max(1, 0.8 * s));
+                        Point b1 = new Point(12, -148), b2 = new Point(28, -148), b0 = new Point(20, -148);
+                        if (phase < 0.74) { dc.DrawLine(fil, e(b1), e(o.M2)); dc.DrawLine(fil, e(b2), e(o.M1)); dc.DrawLine(fil, e(b0), e(tete + haut * r)); }
+                        else { double v = Math.Sin(8 * f); foreach (Point b in new[] { b0, b1, b2 }) dc.DrawLine(fil, e(b), e(Pt(b, 3 * v, 26))); }
                         break;
                     }
                 default: return false;

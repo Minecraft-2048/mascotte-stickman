@@ -2,6 +2,22 @@
 
 Every version has one number, the same everywhere: here, on its [release](https://github.com/Minecraft-2048/mascotte-stickman/releases), in the properties of `MascotteStickman.exe` and in the Android app. New animations or features raise the middle number (1.18.0 → 1.19.0); a fix on its own raises the last one (1.18.0 → 1.18.1).
 
+## 1.21.0 (2026-12-22)
+
+**10,293 animations** (10,156 in 1.20.0), **2,065 of them one of a kind** (1,928 before) and **99 two-player ones** (88 before). This time every new animation is a movement of its own: no new combinations.
+
+- **Dances**: the floss, the worm, lambada, reggae, gavotte, waacking, farandole, java, mazurka, quadrille, fandango, sardana, polonaise, cumbia, dougie, jitterbug, kathak, hora, house, the swan, bhangra, floppy puppet, mashed potato, pony, watusi, hand jive.
+- **Combat and acrobatics**: scorpion kick, stopping a punch with two fingers, corkscrew punch; a musketeer, a viking, a gladiator, a samurai who slices an apple in mid-air; boxer's footwork, capoeira (meia-lua and macaco), back and front walkovers, a human flag on a pole, the crocodile pose, dodging lasers like a spy, a contortionist, a backflip with a botched landing.
+- **Sport**: triple axel, squash, Basque pelota, American football (the pass and the touchdown), synchronized swimming, caber toss, water polo, a volley at the net, a fencing flèche, biting the gold medal, a golfer who misses three times, a cramp mid-jog, a pole vault with a snapping pole, a goalie's splits save, a fan twirling his scarf, jump rope elastic between two chairs.
+- **Everyday life**: chopping onions, dusting, an overflowing cupboard, a fitted sheet that won't fold, the tablecloth trick, a snowman, a snow angel, black ice, a coconut palm, a pile of leaves, a speech at a lectern, a ribbon cutting, red wire or blue wire, a runaway sausage, a giant sandwich, a fountain that sprays him, lighting a fire with flints, a butterfly net, a tape measure that snaps back, a typewriter, a tangled string of lights, the remote that was in his hand all along, a glass door, sunburn, a lemon, brain freeze, a fever, a trust fall that nobody catches, picking mushrooms.
+- **Emotions**: ashamed, disappointed, sobbing, blushing, puzzled, apologizing, pacing, startled by his own shadow.
+- **Gestures and animals**: semaphore, a clown, a ringmaster, telepathy, taking an oath, knocking on wood… on his own head; giraffe, bat, dolphin, lizard, squirrel, sloth, koala, bull, hummingbird, woodpecker, turkey, mouse, shark, whale, panda, sea lion, beaver, hedgehog, jellyfish, and a helicopter that takes off.
+- **Moving around**: stiff and sore, like an inchworm, an ant carrying a huge crumb, a victory lap, stand-up paddle, skeleton sled, clown shoes, snowshoes, a huge backpack.
+- **With friends**: human pyramid, sumo, volleyball, a joke, bowing lower and lower, hide and seek, tango, heads or tails, waking a friend asleep on their feet, chess, the puppeteer and his puppet.
+- More than 500 props now, all drawn by the program.
+
+**Android live wallpaper**: 9,592 animations. Install the new `MascotteStickman.apk` over the previous one.
+
 ## 1.20.0 (2026-12-21)
 
 **10,156 animations** (7,200 in 1.19.0), 1,928 of them one of a kind, and **88 two-player ones** (80 before).
