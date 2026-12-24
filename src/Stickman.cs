@@ -29,8 +29,8 @@ using Microsoft.Win32;
 [assembly: System.Reflection.AssemblyProduct("Mascotte Stickman")]
 [assembly: System.Reflection.AssemblyCompany("Minecraft-2048 (open source)")]
 [assembly: System.Reflection.AssemblyCopyright("MIT licence")]
-[assembly: System.Reflection.AssemblyVersion("1.21.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.21.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.22.0.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.22.0.0")]
 
 namespace MascotteStickman
 {
@@ -71,6 +71,16 @@ namespace MascotteStickman
             if (args.Length >= 2 && args[0] == "--film") { Film.Ecrire(args[1]); return 0; }
             // MascotteStickman.exe --paroles fichier : des phrases comme l'orange en écrit, dans les deux langues, pour les relire
             if (args.Length >= 2 && args[0] == "--paroles") { Paroles.Essai(args[1], 400); return 0; }
+            // MascotteStickman.exe --scene "nom" image.png [secondes [largeur]] : joue une animation ou une scène hors de l'écran (sans son,
+            // sans rien enregistrer) et en écrit huit vues sur une planche
+            if (args.Length >= 3 && args[0] == "--scene")
+            {
+                double secondes = 0, zone = 640;
+                if (args.Length > 3) double.TryParse(args[3], NumberStyles.Float, CultureInfo.InvariantCulture, out secondes);
+                if (args.Length > 4 && !double.TryParse(args[4], NumberStyles.Float, CultureInfo.InvariantCulture, out zone)) zone = 640;
+                Bonhomme.Essayer(args[1], args[2], secondes, Math.Max(200, zone));
+                return 0;
+            }
 
             bool premiere;
             using (new Mutex(true, "MascotteStickman-Instance", out premiere))
@@ -105,6 +115,7 @@ namespace MascotteStickman
         public static readonly List<Param> Tous = new List<Param>();
         public static readonly HashSet<string> Coupees = new HashSet<string>();     // animations décochées
         public static bool Sale;
+        public static bool Essai;                                  // --scene : banc d'essai, rien n'est enregistré
         static readonly Dictionary<string, Param> index = new Dictionary<string, Param>();
         static readonly Dictionary<string, double> lus = new Dictionary<string, double>();
         static string Fichier { get { return Path.Combine(Programme.Dossier, "reglages.txt"); } }
@@ -165,6 +176,7 @@ namespace MascotteStickman
             B(C, "maison", "Ils ont une maison (elle apparaît près de chez eux)", true);
             B(C, "maisonToujours", "Leur maison reste toujours visible", false);
             B(C, "paysages", "Des paysages de blocs apparaissent (colline, mine, ferme, mare…)", true);
+            B(C, "creatures", "Des créatures de Minecraft viennent le voir (creeper, zombie, cochon, villageois…)", true);
             B(C, "pubs", "PUBS : ils appuient sur « Ignorer l'annonce » de YouTube dès qu'il apparaît (lit les boutons de la page YouTube)", false);
             B(C, "correcteur", "CORRECTEUR : il corrige mes fautes d'orthographe (lit le texte près du curseur, jamais les mots de passe)", false);
             B(C, "ferme", "MODE FARCEUR : il ferme des fenêtres en appuyant sur leur croix", false);
@@ -198,6 +210,29 @@ namespace MascotteStickman
             B(Sp, "special.code", "Il programme ses mouvements dans une console, puis les exécute", true);
             B(Sp, "special.tenebres", "Dans le noir : tout s'assombrit autour de lui", true);
             B(Sp, "special.dominos", "Il aligne des dominos et les fait tomber", true);
+            B(Sp, "special.glace", "Il gèle sur place dans un bloc de glace, puis le brise", true);
+            B(Sp, "special.pixel", "Il passe en 8 bits, tout en gros pixels", true);
+            B(Sp, "special.nuage", "Un petit nuage de pluie le suit partout", true);
+            B(Sp, "special.aura", "Il monte en puissance, entouré d'une aura dorée", true);
+            B(Sp, "special.tornade", "Il se change en tornade et file sur l'écran", true);
+            B(Sp, "special.miroir", "Un miroir apparaît, et son reflet n'en fait qu'à sa tête", true);
+            B(Sp, "special.fantome", "Il s'endort et son fantôme sort de son corps", true);
+            B(Sp, "special.glitch", "Bug d'affichage : il grésille et se découpe", true);
+            B(Sp, "special.bulle", "Une bulle de savon géante l'emporte dans les airs", true);
+            B(Sp, "special.ovni", "Une soucoupe volante essaie de l'enlever", true);
+            B(Sp, "special.disco", "Une boule à facettes descend et il danse", true);
+            B(Sp, "special.spectacle", "Rideau rouge et projecteur : il fait son spectacle", true);
+            B(Sp, "special.arcade", "Mode jeu vidéo : cœurs, score et pièces au-dessus de lui", true);
+            B(Sp, "special.papillons", "Une nuée de papillons tourne autour de lui", true);
+            B(Sp, "special.confettis", "Il tire un canon à confettis", true);
+            B(Sp, "special.grossetete", "Sa tête gonfle comme un ballon", true);
+            B(Sp, "special.elastique", "Il devient élastique et s'écrase à chaque saut", true);
+            B(Sp, "special.gomme", "Une gomme lui efface les jambes, un crayon les redessine", true);
+            B(Sp, "special.hologramme", "Il devient un hologramme bleu", true);
+            B(Sp, "special.neige", "Il neige sur lui, et il se secoue", true);
+            B(Sp, "special.loupe", "Une loupe géante passe au-dessus de lui", true);
+            B(Sp, "special.ressorts", "Ses jambes deviennent des ressorts", true);
+            B(Sp, "special.ralenti", "Il esquive des balles de tennis au ralenti", true);
             Ch(Sp, "parleur", "Ses messages viennent de", 0, "phrases du programme (aucun réseau)", "Claude (clé d'API Anthropic)", "Ollama (modèle sur ce PC)");
 
             const string Am = "Amis";
@@ -273,6 +308,7 @@ namespace MascotteStickman
         public static void Enregistrer()
         {
             Sale = false;
+            if (Essai) return;
             var lignes = new List<string>();
             foreach (Param p in Tous) lignes.Add(p.Cle + "=" + p.V.ToString("0.###", CultureInfo.InvariantCulture));
             foreach (string nom in Coupees) lignes.Add("sans=" + nom);
@@ -391,7 +427,7 @@ namespace MascotteStickman
             // objets du jeu tenus en main : « item:nom » (tel quel) ou « outil:nom » (manche aligné sur l'avant-bras)
             if (objet.StartsWith("item:"))
             {
-                if (!Icone(dc, Textures.Lire("item/" + objet.Substring(5)), o.M1 + new Vector(3, -4), 24, 0, e, s)) dc.DrawEllipse(clair, null, e(o.M1), 5 * s, 5 * s);
+                if (!Icone(dc, Textures.Lire("item/" + objet.Substring(5)), o.M1 + new Vector(3, -4), 24, 0, e, s)) { Point c = e(o.M1 + new Vector(3, -4)); Bonhomme.Article(dc, objet.Substring(5), new Rect(c.X - 12 * s, c.Y - 12 * s, 24 * s, 24 * s), s); }
                 return;
             }
             if (objet.StartsWith("outil:"))
@@ -568,11 +604,11 @@ namespace MascotteStickman
                         for (int i = 0; i < 3; i++)
                             dc.DrawRectangle(Blocs.Pinceau(Color.FromRgb(0xA9, 0x86, 0x4F)), null, new Rect(e(new Point(30 - i * 6, -52 - 40 * (phase - 0.42) * (1 + i))), new Size(4 * s, 4 * s)));
                     break;
-                case "pioche":
+                case "pioche": case "piochemain":
                     {
                         Point bout = o.M1 + avantBras * 26;
                         Vector travers = new Vector(-avantBras.Y, avantBras.X);
-                        Bloc(dc, Blocs.Diamant, 44, 0, e, couleur, 3);      // le bloc qu'il mine, posé devant lui
+                        if (objet == "pioche") Bloc(dc, Blocs.Diamant, 44, 0, e, couleur, 3);      // le bloc qu'il mine, posé devant lui
                         if (!Outil(dc, "item/diamond_pickaxe", o, avantBras, 44, e, s))
                         {
                             dc.DrawLine(Plume(Color.FromRgb(0x8B, 0x5A, 0x2B), Math.Max(2, epaisseur * 0.6)), e(o.M1 - avantBras * 4), e(bout));
@@ -773,7 +809,7 @@ namespace MascotteStickman
 
         public static void Jouer(string nom, string groupe)
         {
-            if (nom == null || !R.O("sons") || !R.O(groupe)) return;
+            if (R.Essai || nom == null || !R.O("sons") || !R.O(groupe)) return;
             double volume = R.D("volume") / 100;
             if (volume <= 0.005) return;
             if (Math.Abs(volume - volumeConstruit) > 0.001) Construire(volume);
@@ -1032,10 +1068,13 @@ namespace MascotteStickman
     {
         readonly Toile toile = new Toile();
         public Action<DrawingContext, double, double> Peindre;       // (dc, largeur, hauteur)
+        public static readonly List<Decor> Toutes = new List<Decor>();      // pour le banc d'essai, qui les dessine lui-même
+        public bool Montre;
 
         public Decor()
         {
             Title = "Décor du stickman";
+            Toutes.Add(this);
             WindowStyle = WindowStyle.None;
             AllowsTransparency = true;
             Background = Brushes.Transparent;
@@ -1062,13 +1101,14 @@ namespace MascotteStickman
             Width = Math.Max(1, largeur); Height = Math.Max(1, hauteur);
             Left = gauche; Top = haut;
             Topmost = devant;
-            if (!IsVisible) Show();
+            Montre = true;
+            if (!IsVisible && !R.Essai) Show();
             toile.InvalidateVisual();
         }
 
         public void Redessiner() { toile.InvalidateVisual(); }
 
-        public void Cacher() { if (IsVisible) Hide(); }
+        public void Cacher() { Montre = false; if (IsVisible) Hide(); }
 
         [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr fenetre, int index);
         [DllImport("user32.dll")] static extern int SetWindowLong(IntPtr fenetre, int index, int valeur);
@@ -1435,7 +1475,7 @@ namespace MascotteStickman
 
     // ============================================================ la mascotte
 
-    sealed class Bonhomme : Window
+    sealed partial class Bonhomme : Window
     {
         enum Etat { Anime, Vol, Porte, Plane }
 
@@ -1524,7 +1564,7 @@ namespace MascotteStickman
         {
             place = numero;
             Tous.Add(this);
-            temps = chrono.Elapsed.TotalSeconds;
+            temps = Maintenant();
             Title = numero == 0 ? "Mascotte Stickman" : "Mascotte Stickman (ami " + numero + ")";
             WindowStyle = WindowStyle.None;
             AllowsTransparency = true;
@@ -1632,13 +1672,13 @@ namespace MascotteStickman
 
         void Tic(object o, EventArgs e)
         {
-            double maintenant = chrono.Elapsed.TotalSeconds, dt = Math.Min(0.05, maintenant - temps);
+            double maintenant = Maintenant(), dt = Math.Min(0.05, maintenant - temps);
             temps = maintenant;
-            LireCurseur(dt);
+            if (!R.Essai) LireCurseur(dt);
             if (appui && etat != Etat.Porte && R.O("attrape") && (curseur - appuiCurseur).Length > 6) Attraper();
             if (place == 0)
             {
-                if (temps > prochaineCommande) { prochaineCommande = temps + 0.4; LireCommande(); }
+                if (temps > prochaineCommande && !R.Essai) { prochaineCommande = temps + 0.4; LireCommande(); }
                 if (Tous.Count != (int)R.D("nombre") + 1) AjusterNombre();
                 TenirMaison();
                 TenirPaysage();
@@ -1652,6 +1692,7 @@ namespace MascotteStickman
                 case Etat.Plane: Planer(dt); break;
             }
             Scene(dt);
+            Echeances();
             if (etat == Etat.Anime && temps >= finRembobine)       // ses dernières poses, pour pouvoir rembobiner
             {
                 passe.Add((double[])pose.Clone());
@@ -1756,6 +1797,7 @@ namespace MascotteStickman
         {
             if (etat != Etat.Anime) return;
             Rompre();
+            OublierTours();
             if (scene == "portail" || scene == "eau" || scene == "perle") RangerScene();
             Renoncer();
             Sortir();
@@ -2044,6 +2086,7 @@ namespace MascotteStickman
             Rompre();
             if (scene != "tour" && scene != "chute" && scene != "tnt") RangerScene();      // la tour s'écroule d'elle-même, la TNT explose quand même
             Renoncer();
+            OublierTours();
             etat = Etat.Porte;
             support = IntPtr.Zero;
             geste = null; dort = false;
@@ -2194,6 +2237,7 @@ namespace MascotteStickman
             int sens = face;
             double taille = s;
             Func<Point, Point> e = p => new Point(ox + sens * p.X * taille, oy + p.Y * taille);
+            Transformer(ref o, ref e, ox, oy);                   // grosse tête, élastique, écrasé…
 
             // zone sensible, presque invisible : les traits seuls seraient trop fins à viser
             Point[] points = Dessin.Points(o).Select(e).ToArray();
@@ -2231,6 +2275,7 @@ namespace MascotteStickman
             }
             else if (trace.Count > 0) trace.Clear();
 
+            ToursDessous(dc, o, e, couleur, contour, trait, ox, oy, x0, y0, x1, y1);
             if (temps < finClones)                               // dédoublé : deux reflets pâles, de part et d'autre
                 foreach (double ecart in new[] { -92 * s, 92 * s })
                 {
@@ -2249,7 +2294,7 @@ namespace MascotteStickman
                 double decale = 5 * s * Math.Sin(temps * 40);
                 Dessin.Tracer(dc, o, p => { Point q = e(p); return new Point(q.X + decale, q.Y); }, s, null, Dessin.Plume(Color.FromArgb(80, 0x80, 0xD8, 0xFF), epaisseur), null);
             }
-            Dessin.Tracer(dc, o, e, s, contour, trait, TeteCreuse(couleur) ? null : trait.Brush);
+            if (!TracerTours(dc, o, e, couleur, contour, trait, ox, oy, x0, y0, x1, y1)) Dessin.Tracer(dc, o, e, s, contour, trait, TeteCreuse(couleur) ? null : trait.Brush);
             if (temps < finRembobine)                            // et ses rayures qui défilent
                 for (double y = y0 + (temps * 140 * s) % (6 * s); y < y1; y += 6 * s)
                     dc.DrawRectangle(new SolidColorBrush(Color.FromArgb(34, 255, 255, 255)), null, new Rect(x0, y, x1 - x0, 1.5 * s));
@@ -2296,6 +2341,7 @@ namespace MascotteStickman
                 }
             }
             if (objet != null) Dessin.Objet(dc, objet, o, e, s, phaseObjet, couleur, epaisseur);
+            ToursDessus(dc, o, e, couleur, contour, trait, ox, oy, x0, y0, x1, y1);
 
             if (commande != null && temps < finCommande)
             {
@@ -2472,6 +2518,10 @@ namespace MascotteStickman
             avecPaysages.Click += (o, e) => R.Mettre("paysages", avecPaysages.IsChecked ? 1 : 0);
             menu.Opened += (o, e) => avecPaysages.IsChecked = R.O("paysages");
             menu.Items.Add(avecPaysages);
+            var avecCreatures = new MenuItem { Header = "Créatures de Minecraft", IsCheckable = true };
+            avecCreatures.Click += (o, e) => R.Mettre("creatures", avecCreatures.IsChecked ? 1 : 0);
+            menu.Opened += (o, e) => avecCreatures.IsChecked = R.O("creatures");
+            menu.Items.Add(avecCreatures);
             var coin = new MenuItem { Header = "Revenir dans le coin" };
             coin.Click += (o, e) =>
             {
@@ -2937,6 +2987,7 @@ namespace MascotteStickman
                 case "x:dominos": Dominos(); break;
                 default:
                     if (a.Special.StartsWith("cmd:")) DemanderCommande(a.Special.Substring(4));
+                    else if (!TourDe28(a.Special)) McScene(a.Special);
                     break;
             }
         }
@@ -3735,7 +3786,7 @@ namespace MascotteStickman
                     break;
                 case "appui": Jouer(Biblio.Appui, 3); break;
                 case "tournoie": Jouer(Biblio.Tournoie, 6); break;
-                default: Repos(); break;
+                default: if (!McCommande(nom)) Repos(); break;
             }
         }
 
@@ -3876,7 +3927,8 @@ namespace MascotteStickman
         // Ce qu'un réglage a coupé : la maison, ou les paysages de blocs.
         static bool DecorCoupe(Anim a)
         {
-            return SansMaison(a) || (a.Special != null && a.Special.StartsWith("paysage:") && !R.O("paysages"));
+            return SansMaison(a) || (a.Special != null && a.Special.StartsWith("paysage:") && !R.O("paysages"))
+                || (a.Special != null && a.Special.StartsWith("mob:") && !R.O("creatures"));
         }
 
         // ------------------------------------------------------------ paysages de blocs
@@ -4058,6 +4110,13 @@ namespace MascotteStickman
             if (R.O("special.feu")) tours.Add(PrendreFeu);
             if (R.O("special.neon")) tours.Add(Neon);
             if (R.O("special.eclair")) tours.Add(Electrique);
+            if (R.O("special.glace")) tours.Add(Geler);
+            if (R.O("special.pixel")) tours.Add(HuitBits);
+            if (R.O("special.grossetete")) tours.Add(GrosseTete);
+            if (R.O("special.elastique")) tours.Add(Elastique);
+            if (R.O("special.papillons")) tours.Add(Papillons);
+            if (R.O("special.confettis")) tours.Add(Cotillon);
+            if (R.O("special.disco")) tours.Add(BouleDisco);
             bool pieces = tours.Count == 0 || hasard.Next(2) == 0;
             double c = 44 * s, l = 220 * s, h = 270 * s, frappe = double.MaxValue;
             Planter(ancre.X - l / 2, ancre.Y - h, l, h, pieces ? 6.5 : 3.4, true, (dc, largeur, hauteur) =>

@@ -44,7 +44,7 @@ namespace MascotteStickman
         public bool Hasard;                      // les rôles sont tirés au sort (pierre-feuille-ciseaux)
     }
 
-    static class Biblio
+    static partial class Biblio
     {
         public static readonly List<Anim> Toutes = new List<Anim>();
         public static readonly List<string> Familles = new List<string>();
@@ -291,6 +291,8 @@ namespace MascotteStickman
             VingtSeptiemeSport();
             VingtSeptiemeVie();
             VingtSeptiemeBetes();
+            Tours28();
+            Minecraft28();
             Combinaisons();
             Sonoriser();
             ADeux();

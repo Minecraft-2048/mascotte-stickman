@@ -2,6 +2,19 @@
 
 Every version has one number, the same everywhere: here, on its [release](https://github.com/Minecraft-2048/mascotte-stickman/releases), in the properties of `MascotteStickman.exe` and in the Android app. New animations or features raise the middle number (1.18.0 → 1.19.0); a fix on its own raises the last one (1.18.0 → 1.18.1).
 
+## 1.22.0 (2026-12-24)
+
+**10,414 animations** (10,293 in 1.21.0), **2,186 of them one of a kind** (2,065 before). Again, every new animation is a movement or a scene of its own: no new combinations.
+
+- **Minecraft creatures** (new; they can all be switched off: right-click → *Minecraft creatures*): mobs drawn by the program come to see him. A creeper sneaks up and blows up, a zombie and a skeleton fight him (sword, shield, arrows), an enderman teleports when he looks at it (a pumpkin on his head saves him), a spider jumps at him, a big slime splits into two, then four; he rides a pig, milks a cow, shears a sheep (the wool grows back), feeds chickens (an egg, a chick), tames a wolf with a bone (it gets a collar, follows him and sits), trades an emerald with a villager, and an iron golem gives him a flower.
+- **Minecraft blocks**: mining ore (coal, iron, gold, lapis, redstone, emerald or diamond), a steak in the furnace, a treasure chest, sleeping until morning (night falls, then dawn), wheat that grows into bread, a jukebox, an anvil on the head, a cake eaten slice by slice, a note block, arrows at a target, a redstone lamp, experience up to level 30, a diamond pickaxe crafted on the crafting table, a totem of undying, carving a pumpkin, a minecart ride.
+- **Four new staff commands**: /summon a creeper, a villager or an iron golem, and /xp for 30 levels.
+- **24 game items in his hand**: golden apple, totem, enchanted book, diamond, emerald, milk bucket, carrot on a stick, bone, melon slice, bell, slimeballs, lantern, goat horn, mushroom stew, Nether star, treasure map, feather, bottle of experience, glow berries, trident, heart of the sea, baked potato, lead, name tag.
+- **23 new special tricks**, one checkbox each: frozen in a block of ice, 8-bit pixels, his own rain cloud, a golden aura, a tornado, a mirror whose reflection does its own thing, his ghost leaving his body, a display glitch, a soap bubble, a flying saucer, a disco ball, a show in the spotlight, video game mode (hearts, score, coins), a swarm of butterflies, a confetti cannon, a swelling head, a rubbery body, an eraser and a pencil, a blue hologram, snow, a giant magnifying glass, spring legs, dodging tennis balls in slow motion.
+- **41 other new movements**: a rusty robot, ballroom side steps, a snake wave, a lasso dance, beckoning, an invisible wall, a pirate salute, a mule kick, cat slaps, a shoulder charge, a back handspring, shot put, a weightlifting snatch, a volleyball jump serve, searching his pockets for his keys, an imaginary vacuum cleaner, biting his nails, sulking, a weathervane, a giant magnet, a metronome, a little electric shock, a clock striking noon, wobbly jelly, a dead leaf, propeller arms…
+
+**Android live wallpaper**: 9,633 animations (the 41 new movements; Minecraft scenes and special tricks stay on Windows). Install the new `MascotteStickman.apk` over the previous one.
+
 ## 1.21.0 (2026-12-22)
 
 **10,293 animations** (10,156 in 1.20.0), **2,065 of them one of a kind** (1,928 before) and **99 two-player ones** (88 before). This time every new animation is a movement of its own: no new combinations.

@@ -9,6 +9,6 @@ $net = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"
     /r:"$net\WPF\PresentationFramework.dll" /r:"$net\WPF\PresentationCore.dll" /r:"$net\WPF\WindowsBase.dll" /r:System.Xaml.dll `
     /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll /r:System.Web.Extensions.dll `
     /r:"$net\WPF\UIAutomationClient.dll" /r:"$net\WPF\UIAutomationTypes.dll" `
-    src\Stickman.cs src\StickmanAccessoires.cs src\StickmanAnimations.cs src\StickmanOreille.cs src\StickmanCorrecteur.cs src\StickmanLangue.cs src\StickmanParoles.cs src\StickmanPubs.cs
+    src\Stickman.cs src\StickmanAccessoires.cs src\StickmanAnimations.cs src\StickmanOreille.cs src\StickmanCorrecteur.cs src\StickmanLangue.cs src\StickmanParoles.cs src\StickmanPubs.cs src\StickmanTours.cs src\StickmanMinecraft.cs
 if ($LASTEXITCODE -ne 0) { throw "La compilation de MascotteStickman a echoue." }
 Write-Host "OK : MascotteStickman.exe"
