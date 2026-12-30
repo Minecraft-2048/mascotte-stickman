@@ -2,6 +2,24 @@
 
 Every version has one number, the same everywhere: here, on its [release](https://github.com/Minecraft-2048/mascotte-stickman/releases), in the properties of `MascotteStickman.exe` and in the Android app. New animations or features raise the middle number (1.18.0 → 1.19.0); a fix on its own raises the last one (1.18.0 → 1.18.1).
 
+## 1.23.0 (2026-12-30)
+
+**10,608 animations** (10,414 in 1.22.0), **2,380 of them one of a kind** (2,186 before), plus 13 new two-player scenes. Every new animation is a movement or a scene of its own: no new combinations.
+
+- **174 new movements**, with about a hundred new props:
+  - *moving around*: rolling forward, trudging through mud, an egg-and-spoon race, stepping stones across a river, running for his train, race walking, the last mile of a marathon, barbed wire, a skating arabesque, a growing snowball…
+  - *imitations*: a volcano, a photocopier, a coffee pot, a car that won't start, a construction crane, a pinball machine, an octopus, a chameleon, a walrus, a meerkat, a mole, a wet dog…
+  - *everyday life*: weighing fruit, a hand dryer, a washing line, a marshmallow that catches fire, spilled coffee, mismatched socks, a glassblower, a weaver, a watchmaker, a falconer, a lighthouse keeper, a living statue…
+  - *New Year*: fireworks, streamers, a popping cork, the lucky charm in the kings' cake, a "Happy New Year!" banner, resolutions that end up crumpled
+  - *dances*: windshield wiper, washing machine, alarm clock, level crossing, one-man conga line, chewing gum on his shoe, a dance with his own shadow…
+  - *and also* fighting, sport, circus tricks, emotions, and three more on the edge of a window (harmonica, echo, counting stars)
+- **Minecraft creatures**: a ghast whose fireball he hits back, a wild horse that throws him off twice before it lets him ride, a fox that steals his chicken, a witch who poisons him (milk cures it), a cat that scares a creeper away, angry bees, an enderman that takes the block he has just placed, two cows and their new calf, a wall built in a hurry against a skeleton's arrows.
+- **Minecraft blocks**: an enchanting table, a brewing stand and its potion of swiftness, an oak grown with bone meal and chopped down, a TNT chain reaction (the last one is late).
+- **Seven new special tricks**, one checkbox each: X-rays, a silent movie, a stone statue with a pigeon on its head, a paper doll chain, a snow globe, a rain of gold coins, a painting.
+- **13 new two-player scenes**: contagious giggles, a sneeze that sends the other one flying, a reflex test at the doctor's, table football, a sculptor and his statue, a yoga class, a staring contest, a huge fright, a jump into his friend's arms, "after you… no, after you!", spinning around holding hands, try-not-to-laugh, Happy New Year.
+
+**Android live wallpaper**: 9,798 animations (165 of the new movements; Minecraft scenes, special tricks and two-player scenes stay on Windows). Install the new `MascotteStickman.apk` over the previous one.
+
 ## 1.22.0 (2026-12-24)
 
 **10,414 animations** (10,293 in 1.21.0), **2,186 of them one of a kind** (2,065 before). Again, every new animation is a movement or a scene of its own: no new combinations.

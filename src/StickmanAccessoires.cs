@@ -10,7 +10,7 @@ using System.Windows.Media;
 
 namespace MascotteStickman
 {
-    static class Accessoires
+    static partial class Accessoires
     {
         // Sur le web et sur le téléphone, ces accessoires n'existent pas : on y garde le signe ou l'outil le plus proche.
         static readonly Dictionary<string, string> proches = new Dictionary<string, string>
@@ -47,6 +47,17 @@ namespace MascotteStickman
             { "troncpic", "exclam" }, { "jetbaleine", "exclam" }, { "ballonnez", "exclam" }, { "troncronge", "exclam" }, { "piquants", "exclam" }, { "miette", "exclam" }, { "skeleton", "exclam" },
             { "chaussuresclown", "exclam" }, { "raquettesneige", "exclam" }, { "sacados", "exclam" }, { "sumoarene", "exclam" }, { "sumo", "exclam" }, { "volleyduo", "exclam" },
             { "criondes", "exclam" }, { "marionnettiste", "exclam" },
+            { "lune29", "coeur" }, { "sapin29", "coeur" }, { "guimauve29", "coeur" }, { "galette29", "coeur" }, { "arrosoir29", "coeur" }, { "plat29", "coeur" },
+            { "coquillage29", "coeur" }, { "soleil29", "coeur" }, { "feuxartifice29", "coeur" }, { "halo29", "coeur" }, { "flocons29", "coeur" }, { "cierge29", "coeur" },
+            { "harmonica29", "note" }, { "confetti29", "note" }, { "cornebrume29", "note" }, { "serpentins29", "note" }, { "robe29", "note" }, { "banderole29", "note" },
+            { "cafe29", "exclam" }, { "tirelire29", "exclam" }, { "eruption29", "exclam" }, { "chaussettes29", "exclam" }, { "pull29", "exclam" }, { "jetdeau29", "exclam" },
+            { "boue29", "exclam" }, { "chrono29", "exclam" }, { "photocopieur29", "exclam" }, { "seaupluie29", "exclam" }, { "pileassiettes29", "exclam" },
+            { "casserole29", "exclam" }, { "penalty29", "exclam" }, { "bouchon29", "exclam" }, { "vapeur29", "exclam" }, { "tonneau29", "exclam" }, { "sacrevient29", "exclam" },
+            { "interrupteur29", "exclam" }, { "pistoleau29", "exclam" }, { "horlogerie29", "exclam" }, { "taupiniere29", "exclam" }, { "faucon29", "exclam" },
+            { "babyfoot29", "exclam" }, { "carteroute29", "question" }, { "montre29", "question" }, { "coffrefort29", "question" }, { "essaichapeaux29", "question" },
+            { "baguettesourcier29", "question" }, { "couette29", "zzz" }, { "barque29", "zzz" }, { "balancoire29", "zzz" }, { "majorette29", "baton" }, { "lanceronde29", "baton" },
+            { "canne29", "baton" }, { "parapluieferme29", "baton" }, { "marteaureflexe29", "baton" }, { "souffleverre29", "baton" }, { "bougietranchee29", "epee" },
+            { "comptes29", "livre" }, { "morse29", "telephone" },
         };
 
         public static string Proche(string objet)
@@ -4210,7 +4221,7 @@ namespace MascotteStickman
                         else { double v = Math.Sin(8 * f); foreach (Point b in new[] { b0, b1, b2 }) dc.DrawLine(fil, e(b), e(Pt(b, 3 * v, 26))); }
                         break;
                     }
-                default: return false;
+                default: return Suite5(dc, objet, o, e, s, phase, couleur, epaisseur);
             }
             return true;
         }

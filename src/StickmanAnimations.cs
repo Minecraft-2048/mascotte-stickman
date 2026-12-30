@@ -293,6 +293,9 @@ namespace MascotteStickman
             VingtSeptiemeBetes();
             Tours28();
             Minecraft28();
+            Variees29();
+            Minecraft29();
+            Tours29();
             Combinaisons();
             Sonoriser();
             ADeux();
@@ -3948,6 +3951,7 @@ namespace MascotteStickman
             VingtCinquiemeDuos();
             VingtSixiemeDuos();
             VingtSeptiemeDuos();
+            Duos29();
             // danse à deux : la même danse, face à face (sur le tempo s'il y a de la musique)
             Duos.Add(new Duo { Nom = "Danse à deux", Distance = 85, DitA = "On danse ?", DitB = "Carrément !" });
         }

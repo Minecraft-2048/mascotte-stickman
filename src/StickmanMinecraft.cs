@@ -13,7 +13,7 @@ namespace MascotteStickman
     // une créature, en coordonnées du décor : X au milieu des pieds, le sol tout en bas du décor
     sealed class Bete
     {
-        public string Sorte, Dit;
+        public string Sorte, Dit, Tenu;
         public double X, Vise = double.NaN, Vitesse = 40, Pas, Rouge, Mort = -1, Gonfle, Taille = 1, Haut, Vy, Alpha = 1, Pose, FinDit, Maison, Echange = -1;
         public int Face = 1, Teinte = 0xF2F2F2;
         public bool Tondu, Collier, Assis, Colere, Selle, Suit, Monte, Sautille, Erre, Fleur;
@@ -433,6 +433,7 @@ namespace MascotteStickman
                         dc.DrawLine(Pl(0xF0F0F0, f, 2.4 * s), new Point(g.X - v.X, g.Y - v.Y), new Point(g.X - v.X * 0.75, g.Y - v.Y * 0.75));
                         break;
                     }
+                default: PeindreGrain29(dc, g, f); break;
             }
         }
 
@@ -471,6 +472,12 @@ namespace MascotteStickman
             {
                 int t = int.Parse(item.Substring(6), System.Globalization.NumberStyles.HexNumber);
                 dc.DrawImage(Peau("laine" + item, Plein(8, 8, 'x'), x => t), new Rect(r.X + r.Width * 0.15, r.Y + r.Height * 0.15, r.Width * 0.7, r.Height * 0.7));
+                return;
+            }
+            if (item.StartsWith("block:"))                         // un bloc entier, en petit
+            {
+                BitmapSource bloc = Textures.Lire("block/" + item.Substring(6)); var p = new Rect(r.X + r.Width * 0.12, r.Y + r.Height * 0.12, r.Width * 0.76, r.Height * 0.76);
+                if (bloc != null) dc.DrawImage(bloc, p); else dc.DrawRectangle(Pc(item == "block:oak_log" ? 0x6B5233 : 0x7CB04C), Pl(0x000000, 0.4, 1), p);
                 return;
             }
             BitmapSource b = Textures.Lire("item/" + item);
@@ -758,7 +765,9 @@ namespace MascotteStickman
                         }
                         break;
                     }
+                default: PeindreBete29(dc, b, bal, t); break;
             }
+            PeindreTenu(dc, b);
             mcRougit = false;
             dc.Pop(); dc.Pop(); dc.Pop();
             dc.Pop();
@@ -766,7 +775,7 @@ namespace MascotteStickman
             if (b.Dit != null && temps < b.FinDit)
             {
                 FormattedText texte = Dessin.Texte(Langue.T(b.Dit), 11 * s, Pc(0x303030), true);
-                double haut = b.Sorte == "enderman" ? 162 : b.Sorte == "golem" ? 132 : b.Sorte == "zombie" || b.Sorte == "squelette" || b.Sorte == "villageois" ? 110 : b.Sorte == "poule" ? 56 : b.Sorte == "vache" ? 92 : 80;
+                double haut = b.Sorte == "ghast" ? 226 : b.Sorte == "cheval" ? 118 : b.Sorte == "sorciere" ? 156 : b.Sorte == "chat" ? 52 : b.Sorte == "enderman" ? 162 : b.Sorte == "golem" ? 132 : b.Sorte == "zombie" || b.Sorte == "squelette" || b.Sorte == "villageois" ? 110 : b.Sorte == "poule" ? 56 : b.Sorte == "vache" ? 92 : 80;
                 double x = b.X - texte.Width / 2 - 6 * s, y = mcH - b.Haut - haut * s * b.Taille - texte.Height - 6 * s;
                 dc.DrawRoundedRectangle(Pc(0xFAF9F5, 0.95), Pl(0xD8D4C8, 1, 1), new Rect(x, y, texte.Width + 12 * s, texte.Height + 4 * s), 6 * s, 6 * s);
                 dc.DrawText(texte, new Point(x + 6 * s, y + 2 * s));
@@ -914,7 +923,7 @@ namespace MascotteStickman
                 case "mc:totem": Totem(); break;
                 case "mc:citrouille": Citrouille(); break;
                 case "mc:wagonnet": Wagonnet(); break;
-                default: Repos(); break;
+                default: if (!McScene29(special)) Repos(); break;
             }
         }
 

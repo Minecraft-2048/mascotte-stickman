@@ -29,8 +29,8 @@ using Microsoft.Win32;
 [assembly: System.Reflection.AssemblyProduct("Mascotte Stickman")]
 [assembly: System.Reflection.AssemblyCompany("Minecraft-2048 (open source)")]
 [assembly: System.Reflection.AssemblyCopyright("MIT licence")]
-[assembly: System.Reflection.AssemblyVersion("1.22.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.22.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.23.0.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.23.0.0")]
 
 namespace MascotteStickman
 {
@@ -233,6 +233,13 @@ namespace MascotteStickman
             B(Sp, "special.loupe", "Une loupe géante passe au-dessus de lui", true);
             B(Sp, "special.ressorts", "Ses jambes deviennent des ressorts", true);
             B(Sp, "special.ralenti", "Il esquive des balles de tennis au ralenti", true);
+            B(Sp, "special.rayonsx", "Rayons X : un écran de radio montre ses os", true);
+            B(Sp, "special.filmmuet", "Film muet : noir et blanc, rayures et cartons", true);
+            B(Sp, "special.statue", "Statue de pierre : un pigeon se pose dessus", true);
+            B(Sp, "special.guirlande", "Guirlande de papier : des copies main dans la main", true);
+            B(Sp, "special.bouleaneige", "Boule à neige : il est enfermé dedans", true);
+            B(Sp, "special.pieces", "Pluie de pièces d'or", true);
+            B(Sp, "special.cadre", "Tableau : un cadre doré tombe autour de lui", true);
             Ch(Sp, "parleur", "Ses messages viennent de", 0, "phrases du programme (aucun réseau)", "Claude (clé d'API Anthropic)", "Ollama (modèle sur ce PC)");
 
             const string Am = "Amis";

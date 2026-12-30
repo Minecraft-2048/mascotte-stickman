@@ -243,6 +243,7 @@ namespace MascotteStickman
 
         void ToursDessous(DrawingContext dc, Dessin.Os o, Func<Point, Point> e, Color couleur, Pen contour, Pen trait, double ox, double oy, double x0, double y0, double x1, double y1)
         {
+            Tours29Dessous(dc, TrT, ox, oy);
             if (temps >= trFin) return;
             double t = TrT;
             switch (tr)
@@ -326,7 +327,7 @@ namespace MascotteStickman
                     for (double y = y0 + (temps * 30 * s) % (4 * s); y < y1; y += 4 * s)
                         dc.DrawRectangle(Pc(0xFFFFFF, 0.1), null, new Rect(x0, y, x1 - x0, 1.2 * s));
                     break;
-                default: McDessus(dc, o, e, couleur, contour, trait, plein, t, ox, oy); break;
+                default: if (!Tours29Dessus(dc, o, e, couleur, contour, trait, plein, t, ox, oy)) McDessus(dc, o, e, couleur, contour, trait, plein, t, ox, oy); break;
             }
         }
 
@@ -1347,7 +1348,7 @@ namespace MascotteStickman
                 case "x:ressorts": Ressorts(); return true;
                 case "x:ralenti": Ralenti(); return true;
             }
-            return false;
+            return TourDe29(special);
         }
 
         // ------------------------------------------------------------ banc d'essai : --scene "nom" image.png [secondes]
